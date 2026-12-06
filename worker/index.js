@@ -267,6 +267,17 @@ async function firebasePasswordSignIn(email, password, env) {
   }, env);
 }
 
+async function firebasePasswordSignInOrReject(email, password, env, message) {
+  try {
+    return await firebasePasswordSignIn(email, password, env);
+  } catch (error) {
+    if (error instanceof HttpError && ['INVALID_LOGIN_CREDENTIALS', 'EMAIL_NOT_FOUND', 'INVALID_PASSWORD', 'USER_DISABLED'].includes(error.code)) {
+      throw new HttpError(401, 'invalid_credentials', message);
+    }
+    throw error;
+  }
+}
+
 async function firebaseUserLookup(idToken, env) {
   const result = await firebaseAuthRequest('accounts:lookup', { idToken }, env);
   return result.users?.[0] || null;
@@ -517,6 +528,19 @@ async function studentIndexId(studentId) {
   return hashText(`student-id:${studentId.toUpperCase()}`);
 }
 
+async function assertStudentRoster(studentId, email, env) {
+  const roster = await getDocument('studentRoster', await studentIndexId(studentId), env);
+  if (
+    !roster
+    || roster.data.active !== true
+    || typeof roster.data.email !== 'string'
+    || roster.data.email.trim().toLowerCase() !== email.toLowerCase()
+  ) {
+    throw new HttpError(403, 'student_not_authorized', 'Unable to register with these details. Contact the college office if you believe this is an error.');
+  }
+  return roster;
+}
+
 async function verifyFirebaseIdToken(token, env, { requireVerified = true } = {}) {
   if (!token || typeof token !== 'string' || token.length > 8192) {
     throw new HttpError(401, 'authentication_required', 'Sign in is required.');
@@ -636,6 +660,7 @@ async function studentRegister(body, request, env) {
     throw withDiagnostic(error, 'registration_input_validation');
   }
   authenticateStudentEmail(email, env);
+  await assertStudentRoster(studentId, email, env);
 
   const indexId = await studentIndexId(studentId);
   let index;
@@ -749,16 +774,12 @@ async function studentVerifyRegistration(body, env) {
   const password = requiredPassword(body.password);
   authenticateStudentEmail(email, env);
 
-  let signIn;
-  try {
-    signIn = await firebasePasswordSignIn(email, password, env);
-  } catch {
-    throw new HttpError(401, 'registration_unavailable', 'Unable to verify this registration.');
-  }
+  const signIn = await firebasePasswordSignInOrReject(email, password, env, 'Unable to verify this registration.');
   const account = await firebaseUserLookup(signIn.idToken, env);
   if (!account?.emailVerified) {
     return { status: 'not-verified' };
   }
+  await assertStudentRoster(studentId, email, env);
   const index = await getDocument('studentRegistrationIndex', await studentIndexId(studentId), env);
   const profile = await getDocument('users', signIn.localId, env);
   if (index?.data.status === 'active' || profile) {
@@ -772,12 +793,8 @@ async function studentResend(body, request, env) {
   const studentId = normalizeStudentId(body.studentId);
   const password = requiredPassword(body.password);
   authenticateStudentEmail(email, env);
-  let signIn;
-  try {
-    signIn = await firebasePasswordSignIn(email, password, env);
-  } catch {
-    throw new HttpError(400, 'registration_unavailable', 'Unable to resend verification for these details.');
-  }
+  const signIn = await firebasePasswordSignInOrReject(email, password, env, 'Unable to resend verification for these details.');
+  await assertStudentRoster(studentId, email, env);
   const profile = await getDocument('users', signIn.localId, env);
   if (profile) {
     throw new HttpError(400, 'registration_unavailable', 'Unable to resend verification for these details.');
@@ -821,12 +838,8 @@ async function studentLogin(body, env) {
     throw new HttpError(401, 'invalid_credentials', 'Student ID or password is incorrect, or email is not verified.');
   }
 
-  let signIn;
-  try {
-    signIn = await firebasePasswordSignIn(index.data.email, password, env);
-  } catch {
-    throw new HttpError(401, 'invalid_credentials', 'Student ID or password is incorrect, or email is not verified.');
-  }
+  await assertStudentRoster(studentId, index.data.email, env);
+  const signIn = await firebasePasswordSignInOrReject(index.data.email, password, env, 'Student ID or password is incorrect, or email is not verified.');
   if (signIn.localId !== index.data.uid) {
     throw new HttpError(401, 'invalid_credentials', 'Student ID or password is incorrect, or email is not verified.');
   }
@@ -957,11 +970,7 @@ async function teacherRegister(body, request, env) {
     if (!firebaseErrorIs(error, 'EMAIL_EXISTS')) {
       throw new HttpError(400, 'registration_unavailable', 'Unable to register with these details.');
     }
-    try {
-      authUser = await firebasePasswordSignIn(email, password, env);
-    } catch {
-      throw new HttpError(400, 'registration_unavailable', 'Unable to register with these details.');
-    }
+    authUser = await firebasePasswordSignInOrReject(email, password, env, 'Unable to register with these details.');
   }
 
   const account = await firebaseUserLookup(authUser.idToken, env);
@@ -1004,12 +1013,7 @@ async function teacherRegister(body, request, env) {
 async function teacherLogin(body, env) {
   const email = normalizeEmail(body.email);
   const password = requiredPassword(body.password);
-  let signIn;
-  try {
-    signIn = await firebasePasswordSignIn(email, password, env);
-  } catch {
-    throw new HttpError(401, 'invalid_credentials', 'Email or password is incorrect, or the account is not authorized.');
-  }
+  const signIn = await firebasePasswordSignInOrReject(email, password, env, 'Email or password is incorrect, or the account is not authorized.');
   const account = await firebaseUserLookup(signIn.idToken, env);
   const profile = await getDocument('users', signIn.localId, env);
   if (
@@ -1190,7 +1194,15 @@ async function profileForSession(uid, env) {
     return null;
   }
   if (typeof profile.data.email !== 'string') return null;
-  if (profile.data.role === 'student' && !allowedStudentEmail(profile.data.email, env)) return null;
+  if (profile.data.role === 'student') {
+    if (!allowedStudentEmail(profile.data.email, env) || !profile.data.studentId) return null;
+    try {
+      await assertStudentRoster(profile.data.studentId, profile.data.email, env);
+    } catch (error) {
+      if (error instanceof HttpError && error.code === 'student_not_authorized') return null;
+      throw error;
+    }
+  }
   if (profile.data.role === 'teacher' && !teacherIsOnAllowlist(profile.data.email, env)) return null;
 
   let guestExpiresAt;
@@ -1258,6 +1270,7 @@ async function completeStudent(body, request, env) {
   const email = normalizeEmail(claims.email);
   authenticateStudentEmail(email, env);
   const studentId = normalizeStudentId(body.studentId);
+  await assertStudentRoster(studentId, email, env);
   const academic = validateAcademicDetails(body);
   const existingProfile = await getDocument('users', claims.sub, env);
   if (existingProfile) {
@@ -1335,9 +1348,11 @@ async function requireStudentProfile(claims, env) {
     || profile.data.role !== 'student'
     || profile.data.emailVerified !== true
     || profile.data.email !== email
+    || !profile.data.studentId
   ) {
     throw new HttpError(403, 'student_account_required', 'A verified student account is required.');
   }
+  await assertStudentRoster(profile.data.studentId, email, env);
   return profile;
 }
 
@@ -1621,3 +1636,5 @@ export default {
     await cleanupExpiredData(env);
   },
 };
+
+export { normalizeStudentId, validateAcademicProgress, normalizedPagePath };
