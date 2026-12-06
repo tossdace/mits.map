@@ -1,3 +1,13 @@
 node_modules/
 dist/
+.wrangler/
 *.local
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.env
+.env.*
+!.env.example
+# Private credentials
+service-account*.json
+firebase-adminsdk*.json
