@@ -63,9 +63,7 @@
           <input id="teacher-confirm-password" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required />
         </label>
         <label class="account-field" for="teacher-department">Department (optional)
-          <select id="teacher-department" name="department" data-department-select>
-            <option value="">Select department (optional)</option>
-          </select>
+          <input id="teacher-department" name="department" type="text" maxlength="80" autocomplete="organization-title" placeholder="Enter your department" />
         </label>
         <p class="account-note">Your address is checked privately against the college list. Verify the email, then submit these details again to finish registration. Teacher access is assigned automatically after verification.</p>
         <button class="account-submit" type="submit">Create account</button>
