@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Student account registration for the MITS campus map." />
+  <title>Student Registration | MITS Campus Map</title>
+  <script>
+    const savedTheme = localStorage.getItem('theme');
+    const savedBrandColor = localStorage.getItem('brandColor');
+    const savedBrandTheme = savedBrandColor === 'gradient' ? '#ff48a5' : savedBrandColor;
+    const brandThemes = ['#d21d25', '#6ad457', '#18d0f5', '#771cb8', '#960262', '#96022c', '#ff48a5'];
+    document.documentElement.dataset.theme =
+      savedTheme === 'dark' || savedTheme === 'light'
+        ? savedTheme
+        : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    if (brandThemes.includes(savedBrandTheme)) {
+      document.documentElement.style.setProperty('--brand-accent', savedBrandTheme);
+      if (['#6ad457', '#18d0f5', '#ff48a5'].includes(savedBrandTheme)) {
+        document.documentElement.dataset.accentContrast = 'dark';
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script type="module" src="/src/main.js"></script>
+  <script type="module" src="/src/account-forms.js"></script>
+</head>
+<body class="signin-page font-sans antialiased">
+  <nav class="campus-nav sticky top-0 z-50 transition-shadow duration-200" aria-label="Page navigation">
+    <div class="mx-auto max-w-6xl px-2 py-2.5 sm:px-6 sm:py-3">
+      <div class="nav-shell flex items-center justify-between gap-2 px-3 py-2 sm:px-5">
+        <a href="signin.html" class="faculty-back-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m7 7-7-7 7-7" /></svg>
+          <span>Account types</span>
+        </a>
+        <button id="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode" class="theme-toggle inline-flex h-9 w-9 items-center justify-center rounded-full border border-brand-200 text-gray-700 transition-colors hover:bg-brand-50">
+          <svg class="theme-icon-moon h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M20.2 15.1A8.5 8.5 0 018.9 3.8 8.5 8.5 0 1020.2 15.1z" /></svg>
+          <svg class="theme-icon-sun h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.36-6.36-1.42 1.42M7.06 16.94l-1.42 1.42m12.72 0-1.42-1.42M7.06 7.06 5.64 5.64M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+  <main class="signin-main">
+    <section class="signin-card account-card student-registration-card" aria-labelledby="account-title">
+      <header class="account-heading">
+        <p class="signin-brand">STUDENT ACCESS</p>
+        <h1 id="account-title">Create student account</h1>
+        <p>Complete each step to register. Email verification is required.</p>
+      </header>
+      <ol class="registration-steps" aria-label="Registration steps">
+        <li data-wizard-indicator="account" aria-current="step"><span>1</span><span>Account</span></li>
+        <li data-wizard-indicator="verification"><span>2</span><span>Verify email</span></li>
+        <li data-wizard-indicator="academic" aria-disabled="true"><span>3</span><span>Details</span></li>
+        <li data-wizard-indicator="complete" aria-disabled="true"><span>4</span><span>Finish</span></li>
+      </ol>
+      <form class="account-form" method="dialog" data-student-registration>
+        <section class="registration-panel" data-registration-panel="account" aria-labelledby="student-account-step-title">
+          <h2 class="registration-panel-title" id="student-account-step-title">Account details</h2>
+          <label class="account-field" for="student-email">Official college email
+            <input id="student-email" name="email" type="email" autocomplete="email" required />
+          </label>
+          <label class="account-field" for="student-id">Student ID
+            <input id="student-id" name="studentId" type="text" autocomplete="off" required />
+          </label>
+          <label class="account-field" for="student-password">Password
+            <input id="student-password" name="password" type="password" autocomplete="new-password" minlength="8" required />
+          </label>
+          <label class="account-field" for="student-confirm-password">Confirm password
+            <input id="student-confirm-password" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required />
+          </label>
+          <p class="account-note">Your Student ID is checked securely for uniqueness before registration continues.</p>
+          <p class="account-form-status" data-registration-status role="status" aria-live="polite" hidden></p>
+          <button class="account-submit" type="button" data-student-register>Continue</button>
+        </section>
+
+        <section class="registration-panel" data-registration-panel="verification" aria-labelledby="student-verification-step-title" hidden>
+          <h2 class="registration-panel-title" id="student-verification-step-title">Verify your email</h2>
+          <p class="registration-copy">Registration cannot continue until your official college email is verified.</p>
+          <label class="account-field" for="student-verify-email">Official college email
+            <input id="student-verify-email" name="verifyEmail" type="email" autocomplete="email" required disabled />
+          </label>
+          <label class="account-field" for="student-verify-id">Student ID
+            <input id="student-verify-id" name="verifyStudentId" type="text" autocomplete="off" required disabled />
+          </label>
+          <label class="account-field" for="student-verify-password">Password
+            <input id="student-verify-password" name="verifyPassword" type="password" autocomplete="current-password" required disabled />
+          </label>
+          <p class="account-note">After clicking the email link, return here and check verification. Your password is used only to authenticate with Firebase.</p>
+          <button class="account-submit" type="button" data-student-verify>Check verification</button>
+          <button class="profile-secondary-button registration-back-button" type="button" data-student-resend>Resend verification email</button>
+          <p class="account-form-status" data-verification-status role="status" aria-live="polite" hidden></p>
+          <button class="profile-secondary-button registration-back-button" type="button" data-wizard-back="account">Back to account details</button>
+        </section>
+
+        <section class="registration-panel" data-registration-panel="academic" aria-labelledby="student-academic-step-title" hidden>
+          <h2 class="registration-panel-title" id="student-academic-step-title">Academic and personal details</h2>
+          <label class="account-field" for="student-final-id">Student ID
+            <input id="student-final-id" name="studentIdFinal" type="text" autocomplete="off" required disabled />
+          </label>
+          <label class="account-field" for="student-full-name">Full name
+            <input id="student-full-name" name="fullName" type="text" autocomplete="name" maxlength="120" required disabled />
+          </label>
+          <label class="account-field" for="student-course">Course
+            <select id="student-course" name="course" required disabled>
+              <option value="" selected disabled>Select course</option>
+              <option value="B.Tech">B.Tech</option>
+              <option value="M.Tech">M.Tech</option>
+              <option value="MCA">MCA</option>
+            </select>
+          </label>
+          <label class="account-field" for="student-department">Department
+            <input id="student-department" name="department" type="text" list="student-departments" data-department-list maxlength="80" autocomplete="organization-title" required disabled />
+            <datalist id="student-departments"></datalist>
+          </label>
+          <label class="account-field" for="student-year">Year of study
+            <select id="student-year" name="year" data-study-year required disabled>
+              <option value="" selected disabled>Select year</option>
+              <option value="1">1st year</option>
+              <option value="2">2nd year</option>
+              <option value="3">3rd year</option>
+              <option value="4">4th year</option>
+            </select>
+          </label>
+          <label class="account-field" for="student-semester">Semester
+            <select id="student-semester" name="semester" data-study-semester required disabled>
+              <option value="" selected disabled>Select year first</option>
+            </select>
+          </label>
+          <p class="account-note">Enter your department. The official department choices can be configured later.</p>
+          <button class="account-submit" type="button" data-wizard-continue="complete">Continue</button>
+        </section>
+
+        <section class="registration-panel" data-registration-panel="complete" aria-labelledby="student-complete-step-title" hidden>
+          <h2 class="registration-panel-title" id="student-complete-step-title">Complete registration</h2>
+          <p class="registration-copy">Your profile will be saved after email verification. Academic year and semester can be updated later without creating another account.</p>
+          <p class="account-form-status" data-completion-status role="status" aria-live="polite" hidden></p>
+          <button class="account-submit" type="button" data-student-complete>Complete registration</button>
+        </section>
+      </form>
+      <div class="account-links"><span>Already registered?</span><a href="student-signin.html">Sign in</a></div>
+    </section>
+  </main>
+</body>
+</html>
