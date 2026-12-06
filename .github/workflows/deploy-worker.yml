@@ -3,7 +3,9 @@ name: Deploy protected app to Cloudflare Workers
 on:
   push:
     branches:
-      - main
+      - college-map-backup
+    paths-ignore:
+      - '.github/workflows/**'
   workflow_dispatch:
 
 permissions:
