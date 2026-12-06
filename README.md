@@ -47,6 +47,14 @@ wrangler secret put TEACHER_ALLOWLIST
 - `SESSION_SIGNING_SECRET`: generate a random secret of at least 32 characters. Keep it private.
 - `TEACHER_ALLOWLIST`: a JSON array of official teacher email addresses. Keep the list private; it is never bundled into the site.
 
+Student registration also requires an admin-managed Firestore collection named `studentRoster`. For each eligible student, create a document whose ID is the lowercase SHA-256 hex digest of `student-id:` followed by the uppercase Student ID. Each document must contain `email` (the student's official college email, lowercase) and `active: true`. The Worker checks this roster before account creation, email verification/resend, profile completion, login, and session issuance. Missing or inactive records are rejected. Calculate a document ID locally with:
+
+```sh
+node -e "const c=require('node:crypto'); console.log(c.createHash('sha256').update('student-id:'+process.argv[1].trim().toUpperCase()).digest('hex'))" STUDENT_ID
+```
+
+Only college administrators should provision or deactivate these documents in Firebase Console or through a trusted admin process. Do not expose roster writes through the public client. Existing student accounts must be added to the roster before they can continue using the app.
+
 The Worker also needs `FIREBASE_PROJECT_ID` and `FIREBASE_API_KEY` as Worker variables. The deployment workflow supplies them from the existing GitHub Actions repository variables. `STUDENT_EMAIL_DOMAIN` is currently set to `@mgits.ac.in` in `wrangler.toml`; change it there if the college changes domains.
 Locally, the Worker can reuse `VITE_FIREBASE_PROJECT_ID` and `VITE_FIREBASE_API_KEY` from `.env.local`; production must still configure the unprefixed Worker variables.
 
@@ -75,12 +83,13 @@ With `VITE_AUTH_API_URL` unset, Vite pages on port 5173 call the Worker on the s
 
 ## Registration behavior
 
-- Student registration requires a verified `@mgits.ac.in` address. Student ID uniqueness is enforced atomically in the private Worker-managed index. The official department list has not been supplied, so department is currently accepted as text and can be changed to configured choices later.
+- Student registration requires a verified `@mgits.ac.in` address and a matching active `studentRoster` record. Student IDs are checked against that admin-managed roster and then claimed atomically in the private uniqueness index. Registration fails closed if the roster record is missing or its email does not match.
+- The official department list has not been supplied. Student and teacher department fields accept text; the teacher field is no longer an empty dropdown.
 - Students can update their year and semester from the student-only Academic Details page without creating another account. The Worker validates year/semester pairing and updates only those profile fields.
 - Teacher registration is checked against the private `TEACHER_ALLOWLIST` secret. The Worker assigns the teacher role only after email verification and allowlist validation.
 - Guests authenticate by email link. Their visit starts only after link sign-in, and Worker sessions stop at the server-calculated expiry. Phone numbers are collected but never marked verified.
 - Passwords are sent over HTTPS to Firebase Authentication and are never written to Firestore or Worker logs.
-- Students and teachers can use the full map. Guests can use the public map pages while their visit is active.
+- Students and teachers can use the map routes; guests can use map routes while their temporary visit is active. The student academic-details route is student-only. The current code does not define separate teacher-only pages; confirm the intended role/page matrix before adding stricter restrictions.
 
 ## Build
 
