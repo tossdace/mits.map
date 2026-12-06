@@ -13,15 +13,6 @@ import {
   requestAuthApi,
 } from './auth-session.js';
 
-const departmentOptions = [];
-document.querySelectorAll('[data-department-list]').forEach((list) => {
-  departmentOptions.forEach((department) => {
-    const option = document.createElement('option');
-    option.value = department;
-    list.append(option);
-  });
-});
-
 const semestersByYear = {
   1: ['1', '2'],
   2: ['3', '4'],
