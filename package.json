@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "worker:dev": "npm run build && wrangler dev",
-    "worker:deploy": "npm run build && wrangler deploy --keep-vars"
+    "worker:deploy": "npm run build && wrangler deploy --keep-vars",
+    "test": "node --test"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.3",
