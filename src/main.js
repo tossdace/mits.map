@@ -1,4 +1,5 @@
 import './style.css';
+import christmasSnowflakeUrl from './christmas-snowflake.svg';
 
 /* Theme toggle */
 const themeToggle = document.querySelector('#theme-toggle');
@@ -21,6 +22,273 @@ themeToggle?.addEventListener('click', () => {
 if (themeToggle) {
   setThemeLabel(document.documentElement.dataset.theme);
 }
+
+/* Christmas mode */
+const christmasModeKey = 'christmasMode';
+const christmasRoot = document.documentElement;
+const christmasModeEnabled = localStorage.getItem(christmasModeKey) === 'true';
+
+christmasRoot.style.setProperty('--christmas-snowflake-image', `url("${christmasSnowflakeUrl}")`);
+
+if (christmasModeEnabled) {
+  christmasRoot.dataset.christmas = 'true';
+}
+
+const homeHero = document.querySelector('#home.hero-bg');
+if (homeHero) {
+  const snowfall = document.createElement('div');
+  snowfall.className = 'hero-snowfall';
+  snowfall.setAttribute('aria-hidden', 'true');
+
+  const snowflakes = [
+    { depth: 'far', left: '5%', size: '5px', opacity: '0.34', blur: '0.7px', duration: '25s', delay: '-8s', drift: '12px', spin: '40deg' },
+    { depth: 'far', left: '12%', size: '5px', opacity: '0.35', blur: '0.8px', duration: '27s', delay: '-13s', drift: '-14px', spin: '-50deg' },
+    { depth: 'far', left: '18%', size: '6px', opacity: '0.3', blur: '0.9px', duration: '29s', delay: '-19s', drift: '-16px', spin: '-55deg' },
+    { depth: 'far', left: '26%', size: '4px', opacity: '0.38', blur: '0.65px', duration: '26s', delay: '-16s', drift: '15px', spin: '58deg' },
+    { depth: 'far', left: '32%', size: '4px', opacity: '0.4', blur: '0.6px', duration: '23s', delay: '-11s', drift: '20px', spin: '70deg' },
+    { depth: 'far', left: '47%', size: '7px', opacity: '0.32', blur: '0.8px', duration: '31s', delay: '-22s', drift: '-11px', spin: '-45deg' },
+    { depth: 'far', left: '55%', size: '5px', opacity: '0.34', blur: '0.75px', duration: '24s', delay: '-10s', drift: '17px', spin: '55deg' },
+    { depth: 'far', left: '63%', size: '5px', opacity: '0.36', blur: '0.7px', duration: '26s', delay: '-15s', drift: '15px', spin: '65deg' },
+    { depth: 'far', left: '71%', size: '5px', opacity: '0.33', blur: '0.85px', duration: '30s', delay: '-12s', drift: '-12px', spin: '-62deg' },
+    { depth: 'far', left: '79%', size: '6px', opacity: '0.31', blur: '0.9px', duration: '28s', delay: '-6s', drift: '-18px', spin: '-60deg' },
+    { depth: 'far', left: '94%', size: '4px', opacity: '0.4', blur: '0.6px', duration: '24s', delay: '-17s', drift: '13px', spin: '50deg' },
+    { depth: 'mid', left: '11%', size: '12px', opacity: '0.58', blur: '0.25px', duration: '17s', delay: '-12s', drift: '28px', spin: '100deg' },
+    { depth: 'mid', left: '4%', size: '11px', opacity: '0.61', blur: '0.25px', duration: '16s', delay: '-7s', drift: '-26px', spin: '-90deg' },
+    { depth: 'mid', left: '26%', size: '10px', opacity: '0.64', blur: '0.2px', duration: '15s', delay: '-5s', drift: '-34px', spin: '-85deg' },
+    { depth: 'mid', left: '35%', size: '13px', opacity: '0.59', blur: '0.2px', duration: '18s', delay: '-11s', drift: '31px', spin: '105deg' },
+    { depth: 'mid', left: '42%', size: '14px', opacity: '0.6', blur: '0.15px', duration: '19s', delay: '-16s', drift: '24px', spin: '120deg' },
+    { depth: 'mid', left: '58%', size: '11px', opacity: '0.66', blur: '0.2px', duration: '16s', delay: '-9s', drift: '-27px', spin: '-110deg' },
+    { depth: 'mid', left: '73%', size: '13px', opacity: '0.57', blur: '0.3px', duration: '18s', delay: '-14s', drift: '32px', spin: '90deg' },
+    { depth: 'mid', left: '81%', size: '12px', opacity: '0.6', blur: '0.25px', duration: '17s', delay: '-8s', drift: '-30px', spin: '-105deg' },
+    { depth: 'mid', left: '89%', size: '10px', opacity: '0.63', blur: '0.2px', duration: '15s', delay: '-3s', drift: '-25px', spin: '-95deg' },
+    { depth: 'mid', left: '96%', size: '12px', opacity: '0.6', blur: '0.3px', duration: '17s', delay: '-13s', drift: '27px', spin: '115deg' },
+    { depth: 'near', left: '16%', size: '24px', opacity: '0.82', blur: '0px', duration: '10s', delay: '-4s', drift: '68px', spin: '145deg' },
+    { depth: 'near', left: '3%', size: '21px', opacity: '0.85', blur: '0px', duration: '9s', delay: '-3s', drift: '-61px', spin: '-140deg' },
+    { depth: 'near', left: '38%', size: '20px', opacity: '0.9', blur: '0px', duration: '8s', delay: '-7s', drift: '-58px', spin: '-130deg' },
+    { depth: 'near', left: '53%', size: '23px', opacity: '0.84', blur: '0px', duration: '10s', delay: '-5s', drift: '55px', spin: '135deg' },
+    { depth: 'near', left: '50%', size: '26px', opacity: '0.79', blur: '0.05px', duration: '11s', delay: '-8s', drift: '-52px', spin: '-165deg' },
+    { depth: 'near', left: '67%', size: '28px', opacity: '0.76', blur: '0.1px', duration: '11s', delay: '-2s', drift: '48px', spin: '170deg' },
+    { depth: 'near', left: '86%', size: '22px', opacity: '0.86', blur: '0px', duration: '9s', delay: '-6s', drift: '-72px', spin: '-155deg' },
+    { depth: 'near', left: '97%', size: '20px', opacity: '0.83', blur: '0px', duration: '10s', delay: '-6s', drift: '64px', spin: '150deg' },
+  ];
+
+  snowflakes.forEach((flakeConfig) => {
+    const flake = document.createElement('span');
+    flake.className = `hero-snowflake hero-snowflake--${flakeConfig.depth}`;
+    Object.entries(flakeConfig).forEach(([property, value]) => {
+      if (property !== 'depth' && property !== 'left') {
+        flake.style.setProperty(`--flake-${property}`, value);
+      }
+    });
+    flake.style.left = flakeConfig.left;
+    snowfall.append(flake);
+  });
+
+  homeHero.append(snowfall);
+}
+
+function renderChristmasShimmers() {
+  const isHomePage = Boolean(document.querySelector('#home.hero-bg'));
+  const sections = [...document.querySelectorAll(
+    '#home.hero-bg, #features, #student-support, #about, main, header.hero-bg, footer:not([aria-hidden="true"])',
+  )];
+  const blockedSelector = 'h1, h2, h3, h4, p, a, button, input, textarea, select, label, svg, img, article, form, [role="button"], [role="status"], [class*="-card"], [class*="-panel"], [class*="-grid"], .search-box, .location-card, .student-resource, .panel, .card-3d, .faculty-group, .profile-section, .space-results, .space-search-panel, .christmas-greeting';
+
+  sections.forEach((section) => {
+    const bounds = section.getBoundingClientRect();
+    if (bounds.width < 16 || bounds.height < 24) return;
+
+    section.classList.add('christmas-shimmer-region');
+    let layer = section.querySelector('.christmas-shimmer-layer');
+    if (!layer) {
+      layer = document.createElement('div');
+      layer.className = 'christmas-shimmer-layer';
+      layer.setAttribute('aria-hidden', 'true');
+      section.append(layer);
+    }
+    layer.replaceChildren();
+
+    const blocked = [...section.querySelectorAll(blockedSelector)]
+      .map((element) => {
+        const rect = element.getBoundingClientRect();
+        return {
+          left: rect.left - bounds.left,
+          right: rect.right - bounds.left,
+          top: rect.top - bounds.top,
+          bottom: rect.bottom - bounds.top,
+        };
+      })
+      .filter((rect) => rect.right > rect.left && rect.bottom > rect.top);
+
+    if (section.tagName === 'FOOTER' && document.querySelector('.map-fab')) {
+      blocked.push({
+        left: bounds.width - 176,
+        right: bounds.width,
+        top: bounds.height - 84,
+        bottom: bounds.height,
+      });
+    }
+
+    const shimmerPositions = [];
+    const count = Math.max(3, Math.min(6, Math.round(bounds.height / 160))) + (isHomePage ? 0 : 3);
+
+    for (let index = 0; index < count; index += 1) {
+      let candidate;
+      for (let attempt = 0; attempt < 160; attempt += 1) {
+        const size = 2.2 + Math.random() * 1.8;
+        const x = 6 + Math.random() * Math.max(1, bounds.width - 12);
+        const y = 12 + Math.random() * Math.max(1, bounds.height - 24);
+        const sweptArea = {
+          left: x - size / 2 - 2,
+          right: x + size / 2 + 2,
+          top: y - size / 2 - 12,
+          bottom: y + size / 2 + 2,
+        };
+        const overlapsContent = blocked.some((rect) => (
+          sweptArea.left < rect.right + 10
+          && sweptArea.right > rect.left - 10
+          && sweptArea.top < rect.bottom + 10
+          && sweptArea.bottom > rect.top - 10
+        ));
+        const overlapsShimmer = shimmerPositions.some((position) => Math.hypot(position.x - x, position.y - y) < 34);
+
+        if (!overlapsContent && !overlapsShimmer) {
+          candidate = { x, y, size };
+          break;
+        }
+      }
+
+      if (!candidate) continue;
+
+      const shimmer = document.createElement('span');
+      shimmer.className = 'christmas-shimmer';
+      shimmer.style.left = `${candidate.x}px`;
+      shimmer.style.top = `${candidate.y}px`;
+      shimmer.style.setProperty('--shimmer-size', `${candidate.size}px`);
+      shimmer.style.setProperty('--shimmer-duration', `${8 + Math.random() * 8}s`);
+      shimmer.style.setProperty('--shimmer-delay', `${-Math.random() * 12}s`);
+      layer.append(shimmer);
+      shimmerPositions.push(candidate);
+    }
+
+    if (section.matches('#home.hero-bg')) {
+      const lowestShimmer = [...layer.querySelectorAll('.christmas-shimmer')]
+        .sort((a, b) => parseFloat(b.style.top) - parseFloat(a.style.top))[0];
+      lowestShimmer?.remove();
+    }
+  });
+}
+
+renderChristmasShimmers();
+document.fonts.ready.then(renderChristmasShimmers);
+let shimmerResizeTimer;
+window.addEventListener('resize', () => {
+  window.clearTimeout(shimmerResizeTimer);
+  shimmerResizeTimer = window.setTimeout(renderChristmasShimmers, 160);
+});
+
+const christmasGreeting = document.createElement('div');
+christmasGreeting.className = 'christmas-greeting';
+christmasGreeting.setAttribute('role', 'status');
+christmasGreeting.setAttribute('aria-live', 'polite');
+christmasGreeting.setAttribute('aria-atomic', 'true');
+christmasGreeting.setAttribute('aria-hidden', 'true');
+christmasGreeting.innerHTML = '<span class="christmas-greeting-message">Happy holidays</span>';
+if (homeHero) {
+  homeHero.append(christmasGreeting);
+  renderChristmasShimmers();
+}
+
+let christmasGreetingHideTimeout;
+let christmasGreetingCleanupTimeout;
+
+function showChristmasGreeting() {
+  if (!homeHero) return;
+
+  window.clearTimeout(christmasGreetingHideTimeout);
+  window.clearTimeout(christmasGreetingCleanupTimeout);
+  christmasGreeting.classList.remove('is-visible');
+  christmasGreeting.setAttribute('aria-hidden', 'false');
+  void christmasGreeting.offsetWidth;
+  christmasGreeting.classList.add('is-visible');
+
+  const enterDuration = 1100;
+  christmasGreetingHideTimeout = window.setTimeout(() => {
+    christmasGreeting.classList.remove('is-visible');
+    const fadeDuration = 1100;
+    christmasGreetingCleanupTimeout = window.setTimeout(() => {
+      christmasGreeting.setAttribute('aria-hidden', 'true');
+    }, fadeDuration);
+  }, enterDuration + 1000);
+}
+
+const christmasToggle = document.createElement('button');
+christmasToggle.type = 'button';
+christmasToggle.className = 'christmas-toggle';
+christmasToggle.innerHTML = `
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M12 2v20M4.93 4.93l14.14 14.14M2 12h20M4.93 19.07 19.07 4.93" />
+    <path d="m8 4 1 2m6 12 1 2M4 8l2 1m12 6 2 1m-2-12-1 2M9 18l-1 2M4 16l2-1m12-6 2-1" />
+  </svg>
+  <span class="christmas-toggle-label" aria-hidden="true">Christmas Mode</span>
+`;
+
+function updateChristmasToggle(enabled) {
+  const label = enabled ? 'Deactivate Christmas Mode' : 'Activate Christmas Mode';
+  christmasToggle.setAttribute('aria-pressed', String(enabled));
+  christmasToggle.setAttribute('aria-label', label);
+}
+
+const christmasNav = document.querySelector('.campus-nav, .cinema-nav');
+if (christmasNav) {
+  const navActions = christmasNav.querySelector('.nav-actions');
+  if (navActions) {
+    navActions.append(christmasToggle);
+  } else if (christmasNav.classList.contains('cinema-nav')) {
+    const cinemaActions = document.createElement('div');
+    cinemaActions.className = 'cinema-nav-actions';
+    const cinemaLabel = christmasNav.querySelector('.cinema-nav-label');
+    if (cinemaLabel) {
+      cinemaLabel.replaceWith(cinemaActions);
+      cinemaActions.append(cinemaLabel);
+    } else {
+      christmasNav.append(cinemaActions);
+    }
+    cinemaActions.append(christmasToggle);
+  } else {
+    const actions = document.createElement('div');
+    actions.className = 'nav-actions flex items-center gap-1.5';
+    const existingThemeToggle = christmasNav.querySelector('#theme-toggle');
+    if (existingThemeToggle) {
+      existingThemeToggle.replaceWith(actions);
+      actions.append(existingThemeToggle);
+    } else {
+      christmasNav.querySelector('.nav-shell')?.append(actions);
+    }
+    actions.append(christmasToggle);
+  }
+}
+
+let christmasTransitionTimeout;
+christmasToggle.addEventListener('click', () => {
+  const enabled = christmasRoot.dataset.christmas !== 'true';
+  christmasRoot.classList.add('christmas-theme-transition');
+  if (enabled) {
+    christmasRoot.dataset.christmas = 'true';
+    localStorage.setItem(christmasModeKey, 'true');
+    showChristmasGreeting();
+  } else {
+    delete christmasRoot.dataset.christmas;
+    localStorage.removeItem(christmasModeKey);
+  }
+  updateChristmasToggle(enabled);
+  window.clearTimeout(christmasTransitionTimeout);
+  christmasTransitionTimeout = window.setTimeout(() => {
+    christmasRoot.classList.remove('christmas-theme-transition');
+  }, 450);
+});
+
+updateChristmasToggle(christmasModeEnabled);
 
 /* Accent color picker */
 const colorThemeToggle = document.querySelector('#color-theme-toggle');
@@ -476,6 +744,7 @@ if (placeLoader && placeContent) {
     placeLoader.hidden = true;
     placeContent.hidden = false;
     placeContent.classList.add('is-ready');
+    renderChristmasShimmers();
   };
 
   if (reducedMotion) {
