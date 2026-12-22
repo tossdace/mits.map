@@ -1,8 +1,12 @@
 // AI & DS S1 timetable. Rooms are shown to students; subjects are not.
 
-// College period times (24-hour, India time). Fill all 8 to show live "Now:" locations, e.g.
-// export const PERIODS = [['09:00', '09:50'], ['09:50', '10:40'], ...];
-export const PERIODS = [];
+// ESTIMATED period times (India time). Replace with the college's real times,
+// then set ESTIMATED to false.
+export const ESTIMATED = true;
+export const PERIODS = [
+  ['09:00', '09:55'], ['09:55', '10:50'], ['11:00', '11:55'], ['11:55', '12:50'],
+  ['13:30', '14:25'], ['14:25', '15:20'], ['15:20', '15:55'], ['15:55', '16:30'],
+];
 
 const CLASSROOM = 'Room M307';
 const AIDS = 'AI & DS faculty room';
@@ -61,5 +65,5 @@ export function whereIs(name, date = new Date()) {
   const now = Number(parts.hour) * 60 + Number(parts.minute);
   if (now < minutes(PERIODS[0][0]) || now >= minutes(PERIODS[7][1])) return 'Outside college hours';
   const period = PERIODS.findIndex(([start, end]) => now >= minutes(start) && now < minutes(end));
-  return `Now: ${day[period] === name ? CLASSROOM : home}`;
+  return `Now${ESTIMATED ? ' (estimated time)' : ''}: ${day[period] === name ? CLASSROOM : home}`;
 }

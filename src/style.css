@@ -3775,3 +3775,7 @@ html[data-theme="dark"] :is(.auth-switch a, .auth-link, .password-wrap button) {
 
 .faculty-entry .faculty-room { font-weight: 700; }
 .faculty-entry a { overflow-wrap: anywhere; text-decoration: underline; }
+.faculty-entry[data-faculty-member] { cursor: pointer; }
+.faculty-toggle { font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.faculty-entry .faculty-map { display: inline-block; margin-top: 0.5rem; padding: 0.4rem 0.8rem; border-radius: 0.5rem; background: var(--color-brand-600); color: #fff; font-size: 0.75rem; font-weight: 700; text-decoration: none; }
+.faculty-entry .faculty-map[hidden] { display: none; }
