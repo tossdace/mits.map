@@ -83,7 +83,7 @@
   <header class="faculty-banner hero-bg px-4 py-16 text-center text-white sm:py-20">
     <div class="mx-auto max-w-3xl">
       <p class="text-xs font-bold uppercase tracking-[0.2em] text-brand-200 reveal">People &amp; academics</p>
-      <h1 class="mt-3 text-4xl font-black tracking-tight reveal pixel-reveal sm:text-5xl">Academic Team</h1>
+      <h1 class="mt-3 text-4xl font-black tracking-tight reveal pixel-reveal sm:text-5xl">Find your teacher</h1>
       <p class="mx-auto mt-4 max-w-xl text-base leading-relaxed text-white/80 reveal d1">
         Find the academic leaders already listed here, then open the official department pages for current staff, courses and contacts.
       </p>
@@ -97,13 +97,14 @@
         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" />
         </svg>
-        <input id="faculty-search" type="search" placeholder="Search a name or role" class="min-w-0 flex-1 bg-transparent text-sm outline-none" />
+        <input id="faculty-search" type="search" placeholder="Search a teacher, role or room" aria-label="Search a teacher, role or room" class="min-w-0 flex-1 bg-transparent text-sm outline-none" />
       </label>
       <label class="faculty-select-wrap">
         <span class="sr-only">Filter by department</span>
         <select id="department-filter" class="faculty-select">
           <option value="">All departments and offices</option>
           <option value="leadership">Institute Leadership</option>
+          <option value="first-year-teachers">First Year Teachers</option>
           <option value="first-year">First Year Academics</option>
           <option value="ai-data-science">AI &amp; Data Science</option>
           <option value="basic-science">Basic Science &amp; Humanities</option>
@@ -135,6 +136,19 @@
         </div>
       </section>
 
+      <section class="faculty-group reveal" data-faculty-group="first-year-teachers">
+        <div class="faculty-group-heading"><div><p>Teachers</p><h2>First Year Teachers</h2></div><span>7 listings</span></div>
+        <div class="faculty-grid">
+          <article class="faculty-entry" data-faculty-member><span class="faculty-monogram" aria-hidden="true">RG</span><div><h3>Ms. Rinu Rose George</h3><p>Staff Advisor</p><p><a href="mailto:rinurosegeorge@mgits.ac.in">rinurosegeorge@mgits.ac.in</a></p></div></article>
+          <article class="faculty-entry" data-faculty-member><span class="faculty-monogram" aria-hidden="true">SS</span><div><h3>Ms. Sneha Sebastian</h3><p>Staff Advisor</p><p><a href="mailto:snehasebastian@mgits.ac.in">snehasebastian@mgits.ac.in</a></p></div></article>
+          <article class="faculty-entry" data-faculty-member><span class="faculty-monogram" aria-hidden="true">MJ</span><div><h3>Ms. Merlin Joseph</h3><p>Faculty</p><p><a href="mailto:merlinjoseph@mgits.ac.in">merlinjoseph@mgits.ac.in</a></p></div></article>
+          <article class="faculty-entry" data-faculty-member><span class="faculty-monogram" aria-hidden="true">JJ</span><div><h3>Ms. Jeeva Jose C</h3><p>Faculty</p><p><a href="mailto:jeevajosec@mgits.ac.in">jeevajosec@mgits.ac.in</a></p></div></article>
+          <article class="faculty-entry" data-faculty-member><span class="faculty-monogram" aria-hidden="true">SA</span><div><h3>Mrs. Sherin Mary Abraham</h3><p>Faculty</p><p><a href="mailto:sherinmaryabraham@mgits.ac.in">sherinmaryabraham@mgits.ac.in</a></p></div></article>
+          <article class="faculty-entry" data-faculty-member><span class="faculty-monogram" aria-hidden="true">VV</span><div><h3>Mr. Vipin Vijayan</h3><p>Faculty</p><p><a href="mailto:vipinvijayan@mgits.ac.in">vipinvijayan@mgits.ac.in</a></p></div></article>
+          <article class="faculty-entry" data-faculty-member><span class="faculty-monogram" aria-hidden="true">AM</span><div><h3>Mrs. Anjaly Muralidharan</h3><p>Faculty</p></div></article>
+        </div>
+      </section>
+
       <section class="faculty-group reveal d1" data-faculty-group="first-year">
         <div class="faculty-group-heading"><div><p>Academic office</p><h2>First Year Academics</h2></div><span>1 listing</span></div>
         <a class="faculty-group-link" href="https://mgmits.ac.in/deans-and-heads" target="_blank" rel="noopener noreferrer">Official academic heads <span aria-hidden="true">↗</span></a>
@@ -147,7 +161,7 @@
         <div class="faculty-group-heading"><div><p>Department</p><h2>AI &amp; Data Science</h2></div><span>1 listing</span></div>
         <a class="faculty-group-link" href="https://mgmits.ac.in/department/ad" target="_blank" rel="noopener noreferrer">Official department page <span aria-hidden="true">↗</span></a>
         <div class="faculty-grid">
-          <article class="faculty-entry" data-faculty-member><span class="faculty-monogram" aria-hidden="true">CM</span><div><h3>Dr. Cerene Mariam Abraham</h3><p>HoD, AI &amp; Data Science</p></div></article>
+          <article class="faculty-entry" data-faculty-member><span class="faculty-monogram" aria-hidden="true">CM</span><div><h3>Dr. Cerene Mariam Abraham</h3><p>HoD, AI &amp; Data Science</p><p><a href="mailto:cerenemariam@mgits.ac.in">cerenemariam@mgits.ac.in</a></p></div></article>
         </div>
       </section>
 
