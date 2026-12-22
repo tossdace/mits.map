@@ -3669,3 +3669,79 @@ html[data-theme="dark"] nav.scrolled .nav-shell {
     transition: none;
   }
 }
+
+/* Santa caps and sleigh */
+.santa-cap-host { position: relative; display: inline-block; flex: 0 0 auto; }
+.santa-cap, .santa-sleigh { display: none; pointer-events: none; }
+
+html[data-christmas="true"] .santa-cap {
+  display: block;
+  position: absolute;
+  z-index: 3;
+  width: 1.9rem;
+  top: -0.9rem;
+  right: -0.8rem;
+  transform: rotate(14deg);
+}
+
+html[data-christmas="true"] :is(#home h1, .space-heading h1) .santa-cap { width: 0.8em; top: -0.3em; right: -0.25em; }
+html[data-christmas="true"] .nav-profile .santa-cap { width: 1.3rem; top: -0.5rem; right: -0.4rem; }
+html[data-christmas="true"] .location-card-visual + .santa-cap { top: 0.6rem; }
+
+html[data-christmas="true"] .santa-sleigh {
+  display: block;
+  position: absolute;
+  z-index: 3;
+  top: 0.5rem;
+  left: 0;
+  width: clamp(130px, 17vw, 200px);
+  animation: santa-fly 16s linear infinite;
+}
+
+@keyframes santa-fly {
+  0% { transform: translate(-110%, 0) rotate(-2deg); }
+  25% { transform: translate(25vw, -12px) rotate(1deg); }
+  50% { transform: translate(50vw, 6px) rotate(-2deg); }
+  75% { transform: translate(75vw, -10px) rotate(1deg); }
+  100% { transform: translate(105vw, 0) rotate(-2deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-christmas="true"] .santa-sleigh { animation: none; left: auto; right: 4%; }
+}
+
+/* Christmas colours for light and dark mode */
+html[data-christmas="true"] {
+  --xmas-page: #fffaf0; --xmas-alt: #eef6ee; --xmas-card: #fffdf8;
+  --xmas-line: #e7b9a8; --xmas-title: #14532d;
+}
+html[data-christmas="true"][data-theme="dark"] {
+  --xmas-page: #07130e; --xmas-alt: #0c1f16; --xmas-card: #12281d;
+  --xmas-line: #6b4a2a; --xmas-title: #fde68a;
+}
+html[data-christmas="true"] body:not(.map-teaser-page),
+html[data-christmas="true"] .faculty-page,
+html[data-christmas="true"] .profile-page { background-color: var(--xmas-page); }
+
+html[data-christmas="true"] #features,
+html[data-christmas="true"] .student-support-section { background: var(--xmas-alt); }
+
+html[data-christmas="true"] :is(.location-card, .student-resource, .faculty-group, .faculty-filters, .faculty-entry, .profile-card, .space-card, .space-search-panel, .staff-coming-card) {
+  background: var(--xmas-card);
+  border-color: var(--xmas-line);
+}
+
+html[data-christmas="true"] :is(#features h2, .student-support-section h2, .faculty-group-heading h2, .profile-section-heading h2) { color: var(--xmas-title); }
+
+/* candy-cane stripe under the navigation bar */
+html[data-christmas="true"] .campus-nav::after {
+  content: "";
+  display: block;
+  height: 4px;
+  background: repeating-linear-gradient(135deg, #b91c1c 0 10px, #fff 10px 20px, #166534 20px 30px, #fff 30px 40px);
+}
+
+html[data-christmas="true"][data-theme="dark"] #features .location-card {
+  background: var(--xmas-card);
+  border-color: var(--xmas-line);
+}
