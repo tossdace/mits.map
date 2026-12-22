@@ -459,6 +459,26 @@ const teachers = [...document.querySelectorAll('[data-faculty-member]')].map((me
   const room = document.createElement('p');
   room.className = 'faculty-room';
   member.querySelector('div')?.append(room);
+
+  // Tap a teacher to reveal the map button.
+  const heading = member.querySelector('h3');
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'faculty-toggle';
+  toggle.textContent = heading.textContent.trim();
+  toggle.setAttribute('aria-expanded', 'false');
+  heading.replaceChildren(toggle);
+  const mapLink = document.createElement('a');
+  mapLink.href = '3d-map.html';
+  mapLink.className = 'faculty-map';
+  mapLink.textContent = 'Go to map';
+  mapLink.hidden = true;
+  member.querySelector('div').append(mapLink);
+  member.addEventListener('click', (event) => {
+    if (event.target.closest('a')) return;
+    mapLink.hidden = !mapLink.hidden;
+    toggle.setAttribute('aria-expanded', String(!mapLink.hidden));
+  });
   return [member.querySelector('h3')?.textContent.trim(), room];
 });
 const showRooms = () => teachers.forEach(([name, room]) => { room.textContent = whereIs(name); });
