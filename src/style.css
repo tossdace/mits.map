@@ -3772,3 +3772,6 @@ html[data-accent-contrast="dark"]:not([data-christmas="true"]) .account-button {
 .auth-message--page { max-width: 34rem; margin: 1rem auto; }
 html[data-theme="dark"] :is(.auth-switch a, .auth-link, .password-wrap button) { color: var(--color-brand-300); }
 #profile-view[hidden], #profile-form[hidden], #profile-page-content[hidden] { display: none; }
+
+.faculty-entry .faculty-room { font-weight: 700; }
+.faculty-entry a { overflow-wrap: anywhere; text-decoration: underline; }

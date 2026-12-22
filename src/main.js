@@ -1,5 +1,6 @@
 import './style.css';
 import './auth.js';
+import { whereIs } from './timetable.js';
 import christmasSnowflakeUrl from './christmas-snowflake.svg';
 
 /* Theme toggle */
@@ -452,6 +453,17 @@ function filterPlaces() {
 }
 
 placeSearch?.addEventListener('input', filterPlaces);
+
+/* Show where each teacher is, refreshed every minute */
+const teachers = [...document.querySelectorAll('[data-faculty-member]')].map((member) => {
+  const room = document.createElement('p');
+  room.className = 'faculty-room';
+  member.querySelector('div')?.append(room);
+  return [member.querySelector('h3')?.textContent.trim(), room];
+});
+const showRooms = () => teachers.forEach(([name, room]) => { room.textContent = whereIs(name); });
+showRooms();
+window.setInterval(showRooms, 60_000);
 
 /* Academic Team directory filters */
 const facultySearch = document.querySelector('#faculty-search');
