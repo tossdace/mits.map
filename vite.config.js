@@ -17,6 +17,7 @@ export default defineConfig({
         threeDMap: resolve(import.meta.dirname, '3d-map.html'),
         profile: resolve(import.meta.dirname, 'profile.html'),
         login: resolve(import.meta.dirname, 'login.html'),
+        register: resolve(import.meta.dirname, 'register.html'),
       },
     },
   },

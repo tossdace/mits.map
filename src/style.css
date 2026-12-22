@@ -3745,3 +3745,30 @@ html[data-christmas="true"][data-theme="dark"] #features .location-card {
   background: var(--xmas-card);
   border-color: var(--xmas-line);
 }
+
+/* Accounts */
+.account-button {
+  display: inline-flex; align-items: center; height: 2.25rem; max-width: 8rem; padding: 0 0.9rem;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  border-radius: 0.6rem; background: var(--color-brand-600); color: #fff; font-size: 0.8rem; font-weight: 700;
+}
+html[data-accent-contrast="dark"]:not([data-christmas="true"]) .account-button { color: #111318; }
+.account-button:hover { background: var(--color-brand-700); }
+.account-button:focus-visible { outline: 3px solid var(--color-brand-300); outline-offset: 2px; }
+.auth-main { max-width: 34rem; margin: 0 auto; padding: 2rem 1rem 4rem; }
+.auth-card { display: grid; gap: 1rem; padding: 1.5rem; }
+.auth-card[hidden] { display: none; }
+.auth-card .profile-fields { margin: 0; }
+.password-wrap { position: relative; display: block; }
+.password-wrap input { padding-right: 3.8rem; }
+.password-wrap button { position: absolute; top: 0; bottom: 0; right: 0.7rem; font-size: 0.72rem; font-weight: 700; color: var(--color-brand-600); cursor: pointer; }
+.auth-link { justify-self: end; font-size: 0.78rem; font-weight: 700; color: var(--color-brand-600); cursor: pointer; }
+.auth-card .profile-primary-button { min-height: 2.8rem; font-size: 0.85rem; }
+.profile-primary-button:disabled { opacity: 0.55; cursor: not-allowed; }
+.auth-switch { text-align: center; font-size: 0.82rem; }
+.auth-switch a { font-weight: 700; color: var(--color-brand-600); text-decoration: underline; }
+.auth-message { margin-bottom: 1rem; padding: 0.75rem 1rem; border: 1px solid #fca5a5; border-radius: 0.6rem; background: #fef2f2; color: #991b1b; font-size: 0.85rem; }
+.auth-message[data-type="success"] { border-color: #86efac; background: #f0fdf4; color: #166534; }
+.auth-message--page { max-width: 34rem; margin: 1rem auto; }
+html[data-theme="dark"] :is(.auth-switch a, .auth-link, .password-wrap button) { color: var(--color-brand-300); }
+#profile-view[hidden], #profile-form[hidden], #profile-page-content[hidden] { display: none; }

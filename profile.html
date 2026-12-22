@@ -79,7 +79,8 @@
     </div>
   </nav>
 
-  <main class="profile-content mx-auto max-w-5xl px-4 pb-16 pt-8 sm:px-6 sm:pb-24 sm:pt-12">
+  <p id="auth-message" class="auth-message auth-message--page" role="alert" hidden></p>
+  <main id="profile-page-content" hidden class="profile-content mx-auto max-w-5xl px-4 pb-16 pt-8 sm:px-6 sm:pb-24 sm:pt-12">
     <header class="profile-heading">
       <p class="profile-eyebrow">MITS <span aria-hidden="true">/</span> YOUR ACCOUNT</p>
       <h1>Profile</h1>
@@ -101,8 +102,9 @@
         </div>
       </div>
       <dl class="profile-saved-fields">
+        <div><dt>Email</dt><dd data-profile-value="email"></dd></div>
         <div><dt>Name</dt><dd data-profile-value="name"></dd></div>
-        <div><dt>Student ID</dt><dd data-profile-value="studentId"></dd></div>
+        <div><dt>Student ID</dt><dd data-profile-value="student_id"></dd></div>
         <div><dt>Course</dt><dd data-profile-value="course"></dd></div>
         <div><dt>Department</dt><dd data-profile-value="department"></dd></div>
         <div><dt>Year</dt><dd data-profile-value="year"></dd></div>
@@ -128,7 +130,7 @@
             Choose photo
             <input id="profile-photo-input" class="sr-only" type="file" accept="image/*" />
           </label>
-          <p id="profile-photo-status" class="profile-helper" role="status" aria-live="polite">Photo is saved only in this browser.</p>
+          <p id="profile-photo-status" class="profile-helper" role="status" aria-live="polite">Use an image under 140 KB.</p>
         </div>
       </div>
 
@@ -139,7 +141,7 @@
         </label>
         <label class="profile-field">
           <span>Student ID</span>
-          <input name="studentId" type="text" autocomplete="off" maxlength="40" placeholder="Add your student ID" />
+          <input name="student_id" type="text" autocomplete="off" maxlength="40" placeholder="Add your student ID" />
         </label>
         <label class="profile-field">
           <span>Course</span>
@@ -223,29 +225,15 @@
         </div>
       </div>
       <div class="profile-card profile-settings">
-        <div class="profile-setting-row">
-          <div class="profile-setting-icon" aria-hidden="true">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M18 8a6 6 0 00-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12h4" /></svg>
-          </div>
-          <div class="profile-setting-copy"><h3>Notifications</h3><p>Choose whether to receive campus updates.</p></div>
-          <label class="profile-switch">
-            <input id="notifications-toggle" type="checkbox" />
-            <span class="profile-switch-track" aria-hidden="true"></span>
-            <span class="sr-only">Enable notifications</span>
-          </label>
-        </div>
         <div class="profile-setting-row profile-logout-row">
           <div class="profile-setting-icon profile-logout-icon" aria-hidden="true">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M10 17l5-5-5-5m5 5H3m9-9h5a2 2 0 012 2v14a2 2 0 01-2 2h-5" /></svg>
           </div>
-          <div class="profile-setting-copy"><h3>Logout</h3><p>Sign out of this browser profile.</p></div>
+          <div class="profile-setting-copy"><h3>Logout</h3><p>Sign out of your account.</p></div>
           <button id="profile-logout-button" type="button" class="profile-logout-button">Log out</button>
         </div>
       </div>
     </section>
-
-    <p class="profile-local-note">Your profile is stored in this browser only. This demo does not verify student identity or provide secure account authentication.</p>
-    <p id="profile-error" class="profile-error" role="alert" hidden></p>
   </main>
 </body>
 </html>
