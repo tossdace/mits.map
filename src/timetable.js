@@ -65,5 +65,5 @@ export function whereIs(name, date = new Date()) {
   const now = Number(parts.hour) * 60 + Number(parts.minute);
   if (now < minutes(PERIODS[0][0]) || now >= minutes(PERIODS[7][1])) return 'Outside college hours';
   const period = PERIODS.findIndex(([start, end]) => now >= minutes(start) && now < minutes(end));
-  return `Now${ESTIMATED ? ' (estimated time)' : ''}: ${day[period] === name ? CLASSROOM : home}`;
+  return `Now: ${day[period] === name ? CLASSROOM : home}`;
 }

@@ -13,7 +13,7 @@
     document.documentElement.dataset.theme =
       savedTheme === 'dark' || savedTheme === 'light'
         ? savedTheme
-        : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        : 'dark';
     if (brandThemes.includes(savedBrandTheme)) {
       document.documentElement.style.setProperty('--brand-accent', savedBrandTheme);
       if (['#6ad457', '#18d0f5', '#ff48a5'].includes(savedBrandTheme)) {
@@ -25,6 +25,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <script type="module" src="/src/main.js"></script>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet" />
 </head>
 
 <body class="bg-white font-sans text-gray-900 antialiased">
@@ -34,10 +36,10 @@
     <div class="max-w-6xl mx-auto px-2 py-2.5 sm:px-6 sm:py-3">
       <div class="nav-shell flex items-center justify-between gap-2 px-2 py-2 sm:px-4">
         <div class="route-links">
-          <a href="#home" class="route-link" aria-current="page"><span class="route-stop">01</span><span>Home</span></a>
-          <a href="#explore" class="route-link"><span class="route-stop">02</span><span>Explore</span></a>
-          <a href="#features" class="route-link"><span class="route-stop">03</span><span>Places</span></a>
-          <a href="#student-support" class="route-link"><span class="route-stop">04</span><span>Student Help</span></a>
+          <a href="#home" class="route-link" aria-current="page"><span class="route-stop" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7M6 10v10h12V10M10 20v-6h4v6"/></svg></span><span>Home</span></a>
+          <a href="#explore" class="route-link"><span class="route-stop" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/></svg></span><span>Explore</span></a>
+          <a href="#features" class="route-link"><span class="route-stop" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11zM12 8v4"/></svg></span><span>Places</span></a>
+          <a href="#student-support" class="route-link"><span class="route-stop" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7C9 2 5 5 8 7m4 0c3-5 7-2 4 0"/></svg></span><span>Student Help</span></a>
         </div>
 
         <div class="nav-actions flex items-center gap-1.5">
@@ -102,9 +104,6 @@
       <h1 class="text-4xl sm:text-5xl md:text-6xl font-black text-white leading-[1.1] reveal pixel-reveal">
         Find your way <span class="text-brand-200">around MITS.</span>
       </h1>
-      <p class="hero-support mt-5 text-lg sm:text-xl text-white/80 max-w-xl mx-auto reveal d1">
-        For new and current students: find campus places, academic contacts and student support.
-      </p>
 
       <div id="explore" class="hero-search mt-8 w-full max-w-xl mx-auto reveal d2">
         <div class="search-box flex items-center bg-white/95 backdrop-blur-sm rounded-2xl shadow-2xl shadow-black/20 px-4 py-3 gap-3">
@@ -136,14 +135,11 @@
   <!-- Locations -->
   <section id="features" class="relative bg-gradient-to-b from-gray-50 to-white py-16 px-4 sm:py-22 sm:px-6">
     <div class="max-w-5xl mx-auto text-center mb-12">
-      <p class="text-brand-600 font-semibold text-sm uppercase tracking-widest reveal">Explore</p>
       <h2 class="mt-2 text-3xl sm:text-4xl font-extrabold text-gray-900 reveal pixel-reveal d1">Campus Locations</h2>
-      <p class="mt-3 text-gray-500 max-w-md mx-auto reveal d2">Browse places by type.</p>
     </div>
 
     <div class="location-card-grid max-w-5xl mx-auto" style="perspective:1000px">
       <a href="classrooms.html" data-searchable="location" class="location-card location-card--classrooms reveal">
-        <span class="location-card-step">01 <span>LEARNING SPACES</span></span>
         <span class="location-card-visual" aria-hidden="true">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 21h16M5 21V5.5A1.5 1.5 0 016.5 4h11A1.5 1.5 0 0119 5.5V21M9 8h.01M15 8h.01M9 12h.01M15 12h.01M10 21v-4h4v4" />
@@ -154,7 +150,6 @@
       </a>
 
       <a href="labs.html" data-searchable="location" class="location-card location-card--labs reveal d1">
-        <span class="location-card-step">02 <span>EXPERIMENT &amp; BUILD</span></span>
         <span class="location-card-visual" aria-hidden="true">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6m-5 0v6l-5.4 8.7A2.2 2.2 0 006.5 21h11a2.2 2.2 0 001.9-3.3L14 9V3m-6.2 12h12.4M10 18h.01M14 17h.01" />
@@ -165,7 +160,6 @@
       </a>
 
       <a href="staff-rooms.html" data-searchable="location" class="location-card location-card--staff reveal d2">
-        <span class="location-card-step">03 <span>PEOPLE &amp; OFFICES</span></span>
         <span class="location-card-visual" aria-hidden="true">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
             <path stroke-linecap="round" stroke-linejoin="round" d="M16 20H8m8 0v-1a4 4 0 00-8 0v1m8 0h5v-1a4 4 0 00-3.5-3.97M8 20H3v-1a4 4 0 013.5-3.97M16 7a4 4 0 11-8 0 4 4 0 018 0zm3 1a3 3 0 01-1.7 2.7M5 8a3 3 0 001.7 2.7" />
@@ -176,7 +170,6 @@
       </a>
 
       <a href="essentials.html" data-searchable="location" class="location-card location-card--essentials reveal d3">
-        <span class="location-card-step">04 <span>EVERYDAY CAMPUS</span></span>
         <span class="location-card-visual" aria-hidden="true">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 21h16M5 21V5l7-2 7 2v16M9 8h.01M15 8h.01M9 12h.01M15 12h.01M9 16h.01M15 16h.01" />
@@ -194,7 +187,6 @@
   <section id="student-support" class="student-support-section px-4 py-16 sm:px-6 sm:py-20">
     <div class="mx-auto max-w-5xl">
       <div class="mb-8 max-w-2xl">
-        <p class="text-brand-600 text-sm font-bold uppercase tracking-[0.16em]">For MITS students</p>
         <h2 class="mt-2 text-3xl font-extrabold text-gray-900 sm:text-4xl">Useful campus links</h2>
         <p class="mt-3 text-gray-600">Official information for getting settled, finding support and keeping up with campus requirements.</p>
       </div>
@@ -251,7 +243,6 @@
 
     <div class="relative z-10 max-w-5xl mx-auto grid md:grid-cols-2 gap-12 lg:gap-16 items-start">
       <div class="reveal">
-        <p class="text-brand-400 font-semibold text-sm uppercase tracking-widest">About</p>
         <h2 class="mt-3 text-3xl sm:text-4xl font-extrabold leading-tight reveal pixel-reveal">
           Muthoot Institute of Technology &amp; Science
         </h2>
