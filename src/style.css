@@ -3803,3 +3803,13 @@ html .faculty-page .faculty-group { background: transparent !important; border: 
 .student-support-section h2::after { text-align: left; }
 .times-note { grid-column: 1 / -1; font-size: 0.78rem; opacity: 0.75; }
 @media (prefers-reduced-motion: reduce) { :is(.location-card, .student-resource, .faculty-entry):hover { transform: none; } }
+
+/* Made by */
+.maker-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.6rem; }
+.maker { display: flex; align-items: center; gap: 0.7rem; padding: 0.6rem; border: 1px solid rgb(201 162 75 / 0.45); border-radius: 0.9rem; transition: background 0.2s; }
+.maker:hover { background: rgb(201 162 75 / 0.14); }
+.maker-photo { position: relative; flex: none; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; overflow: hidden; border-radius: 50%; background: var(--color-brand-700); color: #fff; font-size: 0.75rem; font-weight: 700; }
+.maker-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.maker strong { display: block; color: #fff; font-size: 0.85rem; }
+.maker small { display: block; color: #cbd5e1; font-size: 0.72rem; overflow-wrap: anywhere; }
+.maker-repo { display: inline-block; margin-top: 1rem; font-size: 0.8rem; font-weight: 700; color: #f3d27a; }

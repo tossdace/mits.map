@@ -628,3 +628,34 @@ document.querySelectorAll('a[href^="#"]').forEach((link) => {
     }
   });
 });
+
+/* Made by: load the developers and their pictures live from GitHub */
+const makerGrid = document.querySelector('.maker-grid');
+if (makerGrid) {
+  const github = async (path) => {
+    const response = await fetch(`https://api.github.com/${path}`);
+    if (!response.ok) throw new Error(`GitHub ${response.status}`);
+    return response.json();
+  };
+  // Names already on the page are used when a GitHub profile has no name.
+  const known = new Map([...makerGrid.querySelectorAll('.maker')].map((card) => [
+    card.getAttribute('href').split('/').pop().toLowerCase(),
+    card.querySelector('strong').textContent,
+  ]));
+  const makerCard = ({ login, name, avatar_url: avatar }) => {
+    const el = (tag, props = {}) => Object.assign(document.createElement(tag), props);
+    const card = el('a', { className: 'maker', href: `https://github.com/${encodeURIComponent(login)}`, target: '_blank', rel: 'noopener noreferrer' });
+    const photo = el('span', { className: 'maker-photo', textContent: login[0].toUpperCase() });
+    photo.append(el('img', { src: avatar, alt: '', onerror() { this.remove(); } }));
+    const text = el('span');
+    text.append(el('strong', { textContent: name || known.get(login.toLowerCase()) || login }), el('small', { textContent: `@${login}` }));
+    card.append(photo, text);
+    return card;
+  };
+  github('repos/tossdace/mits.map/contributors')
+    .then((people) => Promise.all(people
+      .filter((person) => person.type === 'User')
+      .map((person) => github(`users/${person.login}`).catch(() => person))))
+    .then((people) => { if (people.length) makerGrid.replaceChildren(...people.map(makerCard)); })
+    .catch(() => {}); // GitHub unreachable or rate limited: keep the built-in list.
+}
