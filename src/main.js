@@ -652,7 +652,7 @@ if (makerGrid) {
     card.append(photo, text);
     return card;
   };
-  // Lines added by each person. GitHub answers 202 while it is still counting, so retry.
+  // Commits and lines per person, as on GitHub. GitHub answers 202 while it is still counting, so retry.
   const showLines = async (attempt = 1) => {
     const response = await fetch('https://api.github.com/repos/tossdace/mits.map/stats/contributors');
     if (response.status === 202 && attempt < 4) {
@@ -660,12 +660,14 @@ if (makerGrid) {
       return;
     }
     if (response.status !== 200) return;
-    for (const { author, weeks } of await response.json()) {
+    for (const { author, total, weeks } of await response.json()) {
       const card = makerGrid.querySelector(`.maker[href$="/${author?.login}"]`);
       if (!card) continue;
-      const lines = weeks.reduce((total, week) => total + week.a, 0);
-      const line = Object.assign(document.createElement('small'), { textContent: `${lines.toLocaleString('en-IN')} lines added` });
-      card.querySelector('strong').parentElement.append(line);
+      const sum = (key) => weeks.reduce((count, week) => count + week[key], 0).toLocaleString('en-US');
+      const part = (textContent, className = '') => Object.assign(document.createElement('span'), { textContent, className });
+      const stats = Object.assign(document.createElement('small'), { className: 'maker-stats' });
+      stats.append(part(`${total} ${total === 1 ? 'commit' : 'commits'}`), part(`${sum('a')} ++`, 'maker-added'), part(`${sum('d')} --`, 'maker-removed'));
+      card.querySelector('strong').parentElement.append(stats);
     }
   };
   github('repos/tossdace/mits.map/contributors')
