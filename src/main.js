@@ -97,6 +97,31 @@ if (homeHero) {
   homeHero.append(snowfall);
 }
 
+/* Christmas Mode sleigh flying across the home hero */
+if (homeHero) {
+  const deer = (x) => `<g transform="translate(${x} 0)">
+    <path d="M8 34h26l6-12 8 2 1 5-8 2-5 13H12z" fill="#b7793e"/>
+    <path d="M14 42 6 56m12-14 2 14m12-14 10 12m-6-13 14 8" stroke="#b7793e" stroke-width="3" stroke-linecap="round"/>
+    <path d="M41 22 36 8m3 8-8-3m12 9 4-15m-2 8 8-4" stroke="#fde68a" stroke-width="2" fill="none" stroke-linecap="round"/>
+  </g>`;
+  const sleigh = document.createElement('div');
+  sleigh.className = 'santa-sleigh';
+  sleigh.setAttribute('aria-hidden', 'true');
+  sleigh.innerHTML = `<svg viewBox="0 0 230 70">
+    <path d="M66 38 Q110 52 150 36 T205 34" stroke="#fbbf24" stroke-width="1.5" fill="none"/>
+    <circle cx="28" cy="27" r="13" fill="#166534"/>
+    <circle cx="51" cy="24" r="11" fill="#dc2626"/>
+    <circle cx="52" cy="14" r="7" fill="#fcd9b6"/>
+    <path d="M45 16q7 16 14 0-7 4-14 0z" fill="#fff"/>
+    <path d="M44 10q6-12 17-2z" fill="#dc2626"/><circle cx="62" cy="8" r="3" fill="#fff"/>
+    <path d="M8 28q6 8 20 8h24q8 0 14-10 4 16-6 25H20Q8 46 8 28z" fill="#b91c1c" stroke="#fbbf24" stroke-width="2"/>
+    <path d="M10 60h54q10 0 10-10M22 51v9m30-9v9" stroke="#fbbf24" stroke-width="3" fill="none" stroke-linecap="round"/>
+    ${deer(95)}${deer(160)}
+    <circle cx="209" cy="27" r="3" fill="#ef4444"/>
+  </svg>`;
+  homeHero.append(sleigh);
+}
+
 function renderChristmasShimmers() {
   const isHomePage = Boolean(document.querySelector('#home.hero-bg'));
   const sections = [...document.querySelectorAll(

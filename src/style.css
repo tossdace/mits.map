@@ -254,6 +254,29 @@ html[data-christmas="true"] #home .meet-santa-button {
   transform: translateX(-50%);
 }
 
+.santa-sleigh {
+  display: none;
+  pointer-events: none;
+}
+
+html[data-christmas="true"] .santa-sleigh {
+  position: absolute;
+  z-index: 3;
+  top: 0.5rem;
+  left: 0;
+  display: block;
+  width: clamp(130px, 17vw, 200px);
+  animation: santa-fly 16s linear infinite;
+}
+
+@keyframes santa-fly {
+  0% { transform: translate(-110%, 0) rotate(-2deg); }
+  25% { transform: translate(25vw, -12px) rotate(1deg); }
+  50% { transform: translate(50vw, 6px) rotate(-2deg); }
+  75% { transform: translate(75vw, -10px) rotate(1deg); }
+  100% { transform: translate(105vw, 0) rotate(-2deg); }
+}
+
 .christmas-toggle-label {
   position: absolute;
   z-index: 100;
@@ -3658,6 +3681,12 @@ html[data-theme="dark"] nav.scrolled .nav-shell {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html[data-christmas="true"] .santa-sleigh {
+    animation: none;
+    left: auto;
+    right: 4%;
+  }
+
   .hero-bg {
     animation: none;
   }
