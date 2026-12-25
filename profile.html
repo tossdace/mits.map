@@ -13,7 +13,7 @@
     document.documentElement.dataset.theme =
       savedTheme === 'dark' || savedTheme === 'light'
         ? savedTheme
-        : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        : 'dark';
     if (brandThemes.includes(savedBrandTheme)) {
       document.documentElement.style.setProperty('--brand-accent', savedBrandTheme);
       if (['#6ad457', '#18d0f5', '#ff48a5'].includes(savedBrandTheme)) {
@@ -25,6 +25,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <script type="module" src="/src/main.js"></script>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet" />
 </head>
 
 <body class="profile-page bg-gray-50 font-sans text-gray-900 antialiased">
@@ -82,15 +84,13 @@
   <p id="auth-message" class="auth-message auth-message--page" role="alert" hidden></p>
   <main id="profile-page-content" hidden class="profile-content mx-auto max-w-5xl px-4 pb-16 pt-8 sm:px-6 sm:pb-24 sm:pt-12">
     <header class="profile-heading">
-      <p class="profile-eyebrow">MITS <span aria-hidden="true">/</span> YOUR ACCOUNT</p>
       <h1>Profile</h1>
-      <p>Keep your campus details and preferences in one place.</p>
+      
     </header>
 
     <section id="profile-view" class="profile-card profile-details" aria-labelledby="profile-information-title">
       <div class="profile-section-heading">
         <div>
-          <p class="profile-kicker">YOUR DETAILS</p>
           <h2 id="profile-information-title">Profile information</h2>
         </div>
         <button id="profile-edit-button" type="button" class="profile-primary-button">Edit profile</button>
@@ -107,15 +107,13 @@
         <div><dt>Student ID</dt><dd data-profile-value="student_id"></dd></div>
         <div><dt>Course</dt><dd data-profile-value="course"></dd></div>
         <div><dt>Department</dt><dd data-profile-value="department"></dd></div>
-        <div><dt>Year</dt><dd data-profile-value="year"></dd></div>
-        <div><dt>Semester</dt><dd data-profile-value="semester"></dd></div>
       </dl>
       <p id="profile-view-status" class="profile-helper" role="status" aria-live="polite"></p>
     </section>
 
     <form id="profile-form" class="profile-card profile-details" hidden>
       <div class="profile-section-heading">
-        <div><p class="profile-kicker">YOUR DETAILS</p><h2>Edit profile information</h2></div>
+        <div><h2>Edit profile information</h2></div>
         <span class="profile-status"><span aria-hidden="true"></span> Editing profile</span>
       </div>
       <div class="profile-identity">
@@ -158,30 +156,6 @@
             <option value="">Select course first</option>
           </select>
         </label>
-        <label class="profile-field">
-          <span>Year</span>
-          <select name="year">
-            <option value="">Select year</option>
-            <option>First year</option>
-            <option>Second year</option>
-            <option>Third year</option>
-            <option>Fourth year</option>
-          </select>
-        </label>
-        <label class="profile-field">
-          <span>Semester</span>
-          <select name="semester">
-            <option value="">Select semester</option>
-            <option>Semester 1</option>
-            <option>Semester 2</option>
-            <option>Semester 3</option>
-            <option>Semester 4</option>
-            <option>Semester 5</option>
-            <option>Semester 6</option>
-            <option>Semester 7</option>
-            <option>Semester 8</option>
-          </select>
-        </label>
       </div>
       <div class="profile-form-footer">
         <p id="profile-save-status" class="profile-helper" role="status" aria-live="polite"></p>
@@ -195,7 +169,6 @@
     <section class="profile-section" aria-labelledby="navigation-title">
       <div class="profile-section-heading">
         <div>
-          <p class="profile-kicker">YOUR CAMPUS</p>
           <h2 id="navigation-title">Navigation</h2>
         </div>
       </div>
@@ -220,7 +193,6 @@
     <section class="profile-section" aria-labelledby="settings-title">
       <div class="profile-section-heading">
         <div>
-          <p class="profile-kicker">PREFERENCES</p>
           <h2 id="settings-title">Settings</h2>
         </div>
       </div>

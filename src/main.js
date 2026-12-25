@@ -1,5 +1,6 @@
 import './style.css';
 import './auth.js';
+import { whereIs, ESTIMATED } from './timetable.js';
 import christmasSnowflakeUrl from './christmas-snowflake.svg';
 
 /* Theme toggle */
@@ -453,6 +454,41 @@ function filterPlaces() {
 
 placeSearch?.addEventListener('input', filterPlaces);
 
+/* Show where each teacher is, refreshed every minute */
+const teachers = [...document.querySelectorAll('[data-faculty-member]')].map((member) => {
+  const room = document.createElement('p');
+  room.className = 'faculty-room';
+  member.querySelector('div')?.append(room);
+
+  // Tap a teacher to reveal the map button.
+  const heading = member.querySelector('h3');
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'faculty-toggle';
+  toggle.textContent = heading.textContent.trim();
+  toggle.setAttribute('aria-expanded', 'false');
+  heading.replaceChildren(toggle);
+  const mapLink = document.createElement('a');
+  mapLink.href = '3d-map.html';
+  mapLink.className = 'faculty-map';
+  mapLink.textContent = 'Go to map';
+  mapLink.hidden = true;
+  member.querySelector('div').append(mapLink);
+  member.addEventListener('click', (event) => {
+    if (event.target.closest('a')) return;
+    mapLink.hidden = !mapLink.hidden;
+    toggle.setAttribute('aria-expanded', String(!mapLink.hidden));
+  });
+  return [member.querySelector('h3')?.textContent.trim(), room];
+});
+const showRooms = () => teachers.forEach(([name, room]) => { room.textContent = whereIs(name); });
+showRooms();
+if (ESTIMATED && teachers.length) {
+  const note = Object.assign(document.createElement('p'), { className: 'times-note', textContent: 'Live rooms use estimated period times.' });
+  document.querySelector('[data-faculty-member]').closest('.faculty-group').before(note);
+}
+window.setInterval(showRooms, 60_000);
+
 /* Academic Team directory filters */
 const facultySearch = document.querySelector('#faculty-search');
 const departmentFilter = document.querySelector('#department-filter');
@@ -592,3 +628,53 @@ document.querySelectorAll('a[href^="#"]').forEach((link) => {
     }
   });
 });
+
+/* Made by: load the developers and their pictures live from GitHub */
+const makerGrid = document.querySelector('.maker-grid');
+if (makerGrid) {
+  const github = async (path) => {
+    const response = await fetch(`https://api.github.com/${path}`);
+    if (!response.ok) throw new Error(`GitHub ${response.status}`);
+    return response.json();
+  };
+  // Names already on the page are used when a GitHub profile has no name.
+  const known = new Map([...makerGrid.querySelectorAll('.maker')].map((card) => [
+    card.getAttribute('href').split('/').pop().toLowerCase(),
+    card.querySelector('strong').textContent,
+  ]));
+  const makerCard = ({ login, name, avatar_url: avatar }) => {
+    const el = (tag, props = {}) => Object.assign(document.createElement(tag), props);
+    const card = el('a', { className: 'maker', href: `https://github.com/${encodeURIComponent(login)}`, target: '_blank', rel: 'noopener noreferrer' });
+    const photo = el('span', { className: 'maker-photo', textContent: login[0].toUpperCase() });
+    photo.append(el('img', { src: avatar, alt: '', onerror() { this.remove(); } }));
+    const text = el('span');
+    text.append(el('strong', { textContent: name || known.get(login.toLowerCase()) || login }), el('small', { textContent: `@${login}` }));
+    card.append(photo, text);
+    return card;
+  };
+  // Commits and lines per person, as on GitHub. GitHub answers 202 while it is still counting, so retry.
+  const showLines = async (attempt = 1) => {
+    const response = await fetch('https://api.github.com/repos/tossdace/mits.map/stats/contributors');
+    if (response.status === 202 && attempt < 4) {
+      window.setTimeout(() => showLines(attempt + 1).catch(() => {}), 3000);
+      return;
+    }
+    if (response.status !== 200) return;
+    for (const { author, total, weeks } of await response.json()) {
+      const card = makerGrid.querySelector(`.maker[href$="/${author?.login}"]`);
+      if (!card) continue;
+      const sum = (key) => weeks.reduce((count, week) => count + week[key], 0).toLocaleString('en-US');
+      const part = (textContent, className = '') => Object.assign(document.createElement('span'), { textContent, className });
+      const stats = Object.assign(document.createElement('small'), { className: 'maker-stats' });
+      stats.append(part(`${total} ${total === 1 ? 'commit' : 'commits'}`), part(`${sum('a')} ++`, 'maker-added'), part(`${sum('d')} --`, 'maker-removed'));
+      card.querySelector('strong').parentElement.append(stats);
+    }
+  };
+  github('repos/tossdace/mits.map/contributors')
+    .then((people) => Promise.all(people
+      .filter((person) => person.type === 'User')
+      .map((person) => github(`users/${person.login}`).catch(() => person))))
+    .then((people) => { if (people.length) makerGrid.replaceChildren(...people.map(makerCard)); })
+    .then(() => showLines())
+    .catch(() => {}); // GitHub unreachable or rate limited: keep the built-in list.
+}

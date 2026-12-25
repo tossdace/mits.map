@@ -13,7 +13,7 @@
     document.documentElement.dataset.theme =
       savedTheme === 'dark' || savedTheme === 'light'
         ? savedTheme
-        : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        : 'dark';
     if (brandThemes.includes(savedBrandTheme)) {
       document.documentElement.style.setProperty('--brand-accent', savedBrandTheme);
       if (['#6ad457', '#18d0f5', '#ff48a5'].includes(savedBrandTheme)) {
@@ -25,6 +25,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <script type="module" src="/src/main.js"></script>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet" />
 </head>
 
 <body class="faculty-page space-finder-page space-finder-page--labs bg-gray-50 font-sans text-gray-900 antialiased">
@@ -53,17 +55,13 @@
     <div class="space-loader-mark" aria-hidden="true">
       <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
     </div>
-    <p class="space-loader-label">MITS · CAMPUS WAYFINDING</p>
     <h1>Opening lab finder</h1>
-    <p class="space-loader-note">Mapping the research and learning spaces…</p>
     <div class="space-loader-track" aria-hidden="true"><span></span></div>
   </section>
 
   <main id="space-content" data-place-content data-place-label="lab" class="space-content mx-auto max-w-5xl px-4 pb-16 pt-10 sm:px-6 sm:pb-24 sm:pt-14" hidden aria-labelledby="space-title">
     <header class="space-heading">
-      <p class="space-eyebrow">Laboratories <span aria-hidden="true">/</span> AI &amp; Data Science</p>
       <h1 id="space-title">Find a lab</h1>
-      <p>Search by lab name or department to find its campus location.</p>
     </header>
 
     <section class="space-search-panel" aria-label="Search labs">

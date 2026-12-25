@@ -183,7 +183,7 @@ async function loadProfile(user) {
   let photo = null;
   const fill = () => {
     photo = null;
-    ['name', 'student_id', 'course', 'year', 'semester'].forEach((key) => {
+    ['name', 'student_id', 'course'].forEach((key) => {
       profileForm.elements[key].value = profile[key] || '';
     });
     setDepartments(profileForm, profile.department);
@@ -218,7 +218,7 @@ async function loadProfile(user) {
     submit(profileForm, async (values) => {
       const changes = {
         name: values.name.trim(), student_id: values.student_id.trim(), course: values.course || null,
-        department: values.department || null, year: values.year, semester: values.semester,
+        department: values.department || null,
         ...(photo && { photo }),
       };
       profile = check(await supabase.from('profiles').update(changes).eq('id', user.id).select().single());
