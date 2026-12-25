@@ -3813,3 +3813,6 @@ html .faculty-page .faculty-group { background: transparent !important; border: 
 .maker strong { display: block; color: #fff; font-size: 0.85rem; }
 .maker small { display: block; color: #cbd5e1; font-size: 0.72rem; overflow-wrap: anywhere; }
 .maker-repo { display: inline-block; margin-top: 1rem; font-size: 0.8rem; font-weight: 700; color: #f3d27a; }
+.maker .maker-stats { display: flex; flex-wrap: wrap; gap: 0 0.55rem; }
+.maker-added { color: #3fb950; }
+.maker-removed { color: #f85149; }
