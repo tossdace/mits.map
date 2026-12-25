@@ -150,6 +150,125 @@ function buildSanta(T) {
 let activeSanta = null;
 let mountingSanta = null;
 let mountGeneration = 0;
+let activeBellStop = null;
+let pendingBellContext = null;
+
+function closeBellContext(context) {
+  if (!context || context.state === 'closed') return;
+  try {
+    context.close().catch(() => {});
+  } catch {
+    // The context may already have closed during browser or page cleanup.
+  }
+}
+
+function startJingleBells(context, resumePromise) {
+  if (!context) return () => {};
+  activeBellStop?.();
+
+  let master;
+  try {
+    master = context.createGain();
+    master.gain.value = 0.48;
+    master.connect(context.destination);
+  } catch {
+    closeBellContext(context);
+    return () => {};
+  }
+
+  let stopped = false;
+  let scheduler = 0;
+  let nextPhraseAt = 0;
+  const oscillators = new Set();
+  const stop = () => {
+    if (stopped) return;
+    stopped = true;
+    window.clearInterval(scheduler);
+    scheduler = 0;
+    const now = context.currentTime;
+    try {
+      master.gain.cancelScheduledValues(now);
+      master.gain.setTargetAtTime(0.0001, now, 0.012);
+    } catch {}
+    oscillators.forEach((oscillator) => {
+      try { oscillator.stop(now + 0.025); } catch {}
+    });
+    if (activeBellStop === stop) activeBellStop = null;
+    closeBellContext(context);
+  };
+
+  const playChime = (frequency, at) => {
+    if (stopped || context.state !== 'running') return;
+    const fundamental = context.createOscillator();
+    const overtone = context.createOscillator();
+    const overtoneGain = context.createGain();
+    const envelope = context.createGain();
+    fundamental.type = 'sine';
+    fundamental.frequency.setValueAtTime(frequency, at);
+    overtone.type = 'sine';
+    overtone.frequency.setValueAtTime(frequency * 2.76, at);
+    overtoneGain.gain.value = 0.16;
+    envelope.gain.setValueAtTime(0.0001, at);
+    envelope.gain.exponentialRampToValueAtTime(0.022, at + 0.035);
+    envelope.gain.exponentialRampToValueAtTime(0.0001, at + 1.18);
+    fundamental.connect(envelope);
+    overtone.connect(overtoneGain);
+    overtoneGain.connect(envelope);
+    envelope.connect(master);
+    oscillators.add(fundamental);
+    oscillators.add(overtone);
+    const dispose = () => {
+      oscillators.delete(fundamental);
+      oscillators.delete(overtone);
+      fundamental.disconnect();
+      overtone.disconnect();
+      overtoneGain.disconnect();
+      envelope.disconnect();
+    };
+    fundamental.addEventListener('ended', dispose, { once: true });
+    fundamental.start(at);
+    overtone.start(at);
+    fundamental.stop(at + 1.22);
+    overtone.stop(at + 1.22);
+  };
+
+  const phrases = [
+    [[1046.5, 0], [1318.5, 0.62], [1568, 1.3], [1174.7, 1.95], [1396.9, 2.55]],
+    [[1174.7, 0], [1396.9, 0.68], [1760, 1.37], [1318.5, 2.03], [1568, 2.62]],
+    [[988, 0], [1244.5, 0.6], [1480, 1.28], [1174.7, 1.98], [1396.9, 2.58]],
+  ];
+  let phraseIndex = 0;
+  const schedule = () => {
+    if (stopped) return;
+    const horizon = context.currentTime + 0.32;
+    while (nextPhraseAt < horizon) {
+      const phrase = phrases[phraseIndex % phrases.length];
+      phraseIndex += 1;
+      phrase.forEach(([frequency, offset]) => playChime(frequency, nextPhraseAt + offset));
+      nextPhraseAt += 3.8;
+    }
+  };
+
+  activeBellStop = stop;
+  const ready = resumePromise || (context.state === 'running' ? Promise.resolve() : context.resume());
+  Promise.resolve(ready).then(() => {
+    if (stopped) return;
+    if (context.state !== 'running') {
+      stop();
+      return;
+    }
+    nextPhraseAt = context.currentTime + 0.04;
+    schedule();
+    scheduler = window.setInterval(schedule, 160);
+  }, stop);
+  return stop;
+}
+
+export function stopSantaBells() {
+  activeBellStop?.();
+  closeBellContext(pendingBellContext);
+  pendingBellContext = null;
+}
 
 function disposeScene(scene) {
   const geometries = new Set();
@@ -171,16 +290,22 @@ function disposeScene(scene) {
   geometries.forEach((geometry) => geometry.dispose());
 }
 
-async function createSanta(generation, preparedAudio, audioPrimingPromise) {
+async function createSanta(generation, preparedAudio, audioPrimingPromise, bellContext, bellResumePromise) {
   const host = document.createElement('div');
   const root = host.attachShadow({ mode: 'open' });
   const T = await import('three');
-  if (generation !== mountGeneration) return () => {};
+  if (generation !== mountGeneration) {
+    closeBellContext(bellContext);
+    if (pendingBellContext === bellContext) pendingBellContext = null;
+    return () => {};
+  }
   const renderer = new T.WebGLRenderer({ alpha: true, antialias: true });
   await document.fonts?.load('800 100px Fraunces').catch(() => {});
   if (generation !== mountGeneration) {
     renderer.dispose();
     renderer.forceContextLoss();
+    closeBellContext(bellContext);
+    if (pendingBellContext === bellContext) pendingBellContext = null;
     return () => {};
   }
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -375,6 +500,7 @@ async function createSanta(generation, preparedAudio, audioPrimingPromise) {
     if (elapsed >= finishAt) {
       clip.style.transform = 'translate3d(138%,0,0)';
       renderer.render(s.scene, camera);
+      stopBellPlayback();
       raf = 0;
       exitTimer = window.setTimeout(() => {
         cleanup();
@@ -567,6 +693,7 @@ async function createSanta(generation, preparedAudio, audioPrimingPromise) {
     disposed = true;
     cancelAnimationFrame(raf);
     window.clearTimeout(exitTimer);
+    stopBellPlayback();
     audioStatus = 'stopped';
     audio.removeEventListener('ended', onAudioEnded);
     audio.removeEventListener('error', onAudioError);
@@ -587,7 +714,11 @@ async function createSanta(generation, preparedAudio, audioPrimingPromise) {
   clip.style.transform = 'translate3d(62%,16%,0)';
   document.body.append(host);
   startedAt = last = performance.now();
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const stopBellPlayback = reducedMotion ? () => {} : startJingleBells(bellContext, bellResumePromise);
+  if (pendingBellContext === bellContext) pendingBellContext = null;
+  if (reducedMotion) {
+    closeBellContext(bellContext);
     exitTimer = window.setTimeout(() => {
       cleanup();
       document.dispatchEvent(new Event('mits:santa-finished'));
@@ -599,12 +730,23 @@ async function createSanta(generation, preparedAudio, audioPrimingPromise) {
   return cleanup;
 }
 
-export async function mountSanta(audio, audioPrimingPromise) {
+export async function mountSanta(audio, audioPrimingPromise, bellContext, bellResumePromise) {
   if (activeSanta) return activeSanta.cleanup;
   if (!mountingSanta) {
     const generation = ++mountGeneration;
-    const pending = createSanta(generation, audio, audioPrimingPromise);
-    const tracked = pending.finally(() => {
+    pendingBellContext = bellContext;
+    const pending = createSanta(generation, audio, audioPrimingPromise, bellContext, bellResumePromise);
+    const guarded = pending.then((cleanup) => {
+      if (pendingBellContext === bellContext) pendingBellContext = null;
+      return cleanup;
+    }, (error) => {
+      if (pendingBellContext === bellContext) {
+        closeBellContext(bellContext);
+        pendingBellContext = null;
+      }
+      throw error;
+    });
+    const tracked = guarded.finally(() => {
       if (mountingSanta === tracked) mountingSanta = null;
     });
     mountingSanta = tracked;
@@ -616,4 +758,5 @@ export function unmountSanta() {
   mountGeneration++;
   mountingSanta = null;
   activeSanta?.cleanup();
+  stopSantaBells();
 }

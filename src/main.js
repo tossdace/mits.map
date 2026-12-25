@@ -329,17 +329,37 @@ if (homeHero) {
     // Keep the click-time rejection handled even if the Santa module is still loading.
     primingPromise.catch(() => {});
 
+    let bellContext = null;
+    let bellResumePromise = null;
+    const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+    if (AudioContextConstructor) {
+      try {
+        bellContext = new AudioContextConstructor();
+        bellResumePromise = bellContext.resume();
+        bellResumePromise.catch(() => {});
+      } catch {
+        if (bellContext && bellContext.state !== 'closed') {
+          bellContext.close().catch(() => {});
+        }
+        bellContext = null;
+        bellResumePromise = null;
+      }
+    }
+
     const santaModule = await christmasSantaModule;
     if (!santaModule || christmasRoot.dataset.christmas !== 'true') {
       audio.pause();
       audio.removeAttribute('src');
       audio.load();
+      if (bellContext && bellContext.state !== 'closed') {
+        bellContext.close().catch(() => {});
+      }
       meetSantaButton.disabled = false;
       return;
     }
 
     document.dispatchEvent(new CustomEvent('mits:meet-santa-request', {
-      detail: { audio, primingPromise },
+      detail: { audio, primingPromise, bellContext, bellResumePromise },
     }));
   });
   homeHero.append(meetSantaButton);

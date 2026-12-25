@@ -5,11 +5,11 @@ let mounting = null;
 let lifecycle = 0;
 let christmasEnabled = document.documentElement.dataset.christmas === 'true';
 
-async function startSanta(audio, primingPromise) {
+async function startSanta(audio, primingPromise, bellContext, bellResumePromise) {
   if (!christmasEnabled || cleanupSanta || mounting) return;
 
   const attempt = ++lifecycle;
-  const request = mountSanta(audio, primingPromise);
+  const request = mountSanta(audio, primingPromise, bellContext, bellResumePromise);
   const tracked = request
     .then((cleanup) => {
       if (!christmasEnabled || attempt !== lifecycle) {
@@ -32,7 +32,12 @@ async function startSanta(audio, primingPromise) {
 }
 
 document.addEventListener('mits:meet-santa-request', (event) => {
-  void startSanta(event.detail?.audio, event.detail?.primingPromise);
+  void startSanta(
+    event.detail?.audio,
+    event.detail?.primingPromise,
+    event.detail?.bellContext,
+    event.detail?.bellResumePromise,
+  );
 });
 
 document.addEventListener('mits:christmas-mode-change', (event) => {
