@@ -103,7 +103,6 @@
         <span class="sr-only">Filter by department</span>
         <select id="department-filter" class="faculty-select">
           <option value="">All departments and offices</option>
-          <option value="leadership">Institute Leadership</option>
           <option value="first-year">First Year Academics</option>
           <option value="ai-data-science">AI &amp; Data Science</option>
           <option value="basic-science">Basic Science &amp; Humanities</option>
@@ -119,27 +118,32 @@
           <path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6" />
         </svg>
       </label>
-      <p id="faculty-results-status" class="faculty-results-status" role="status" aria-live="polite">Showing 16 listings</p>
+      <p id="faculty-results-status" class="faculty-results-status" role="status" aria-live="polite">Showing 11 listings</p>
     </section>
 
     <div id="faculty-directory" class="faculty-directory">
-      <section class="faculty-group reveal" data-faculty-group="leadership">
-        <div class="faculty-group-heading"><div><p>Institute office</p><h2>Institute Leadership</h2></div><span>5 listings</span></div>
-        <a class="faculty-group-link" href="https://mgmits.ac.in/deans-and-heads" target="_blank" rel="noopener noreferrer">Official academic heads <span aria-hidden="true">↗</span></a>
-        <div class="faculty-grid">
-          <article class="faculty-entry" data-faculty-member><span class="faculty-monogram" aria-hidden="true">SJ</span><div><h3>Dr. Shajimon K. John</h3><p>Dean (Academics)</p></div></article>
-          <article class="faculty-entry" data-faculty-member><span class="faculty-monogram" aria-hidden="true">BK</span><div><h3>Dr. Babu Kurian</h3><p>Dean, Planning &amp; Development</p></div></article>
-          <article class="faculty-entry" data-faculty-member><span class="faculty-monogram" aria-hidden="true">MK</span><div><h3>Dr. Manoj Kumar K</h3><p>IQAC Coordinator</p></div></article>
-          <article class="faculty-entry" data-faculty-member><span class="faculty-monogram" aria-hidden="true">DS</span><div><h3>Dr. Dhanya S.</h3><p>Dean, Student Affairs</p></div></article>
-          <article class="faculty-entry" data-faculty-member><span class="faculty-monogram" aria-hidden="true">SM</span><div><h3>Dr. Sumam Mary Idicula</h3><p>Dean, Research &amp; Consultancy Cell</p></div></article>
-        </div>
-      </section>
-
       <section class="faculty-group reveal d1" data-faculty-group="first-year">
-        <div class="faculty-group-heading"><div><p>Academic office</p><h2>First Year Academics</h2></div><span>1 listing</span></div>
+        <div class="faculty-group-heading"><div><p>Academic office</p><h2>First Year Academics</h2></div><span>1 listed staff member</span></div>
         <a class="faculty-group-link" href="https://mgmits.ac.in/deans-and-heads" target="_blank" rel="noopener noreferrer">Official academic heads <span aria-hidden="true">↗</span></a>
-        <div class="faculty-grid">
-          <article class="faculty-entry" data-faculty-member><span class="faculty-monogram" aria-hidden="true">SR</span><div><h3>Dr. Sajeeb Rahman A H</h3><p>HoD, First Year Academics</p></div></article>
+        <div class="first-year-categories">
+          <section class="first-year-category" aria-labelledby="first-year-classrooms">
+            <h3 id="first-year-classrooms">Classrooms</h3>
+            <p>Classroom listings are available in the Classroom Finder.</p>
+          </section>
+          <section class="first-year-category" aria-labelledby="first-year-labs">
+            <h3 id="first-year-labs">Labs</h3>
+            <p>Lab listings are available in the Lab Finder.</p>
+          </section>
+          <section class="first-year-category" aria-labelledby="first-year-staffrooms">
+            <h3 id="first-year-staffrooms">Staffrooms</h3>
+            <div class="faculty-grid">
+              <article class="faculty-entry" data-faculty-member><span class="faculty-monogram" aria-hidden="true">SR</span><div><h3>Dr. Sajeeb Rahman A H</h3><p>HoD, First Year Academics</p></div></article>
+            </div>
+          </section>
+          <section class="first-year-category" aria-labelledby="first-year-other">
+            <h3 id="first-year-other">Other</h3>
+            <p>Additional first-year academic information can be found through the official academic heads page.</p>
+          </section>
         </div>
       </section>
 

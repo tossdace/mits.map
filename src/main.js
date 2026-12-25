@@ -142,6 +142,75 @@ function filterPlaces() {
 
 placeSearch?.addEventListener('input', filterPlaces);
 
+/* Shareable classroom and lab destinations */
+const placeCards = [...document.querySelectorAll('[data-place][data-place-id]')];
+const placeQuery = new URLSearchParams(window.location.search);
+const directPlaceId = placeQuery.get('place');
+
+function setPlaceShareStatus(card, message) {
+  const status = card.querySelector('[data-share-status]');
+  if (status) status.textContent = message;
+}
+
+async function copyShareLink(card, url) {
+  try {
+    await navigator.clipboard.writeText(url);
+  } catch {
+    const input = document.createElement('textarea');
+    input.value = url;
+    input.setAttribute('readonly', '');
+    input.style.position = 'fixed';
+    input.style.opacity = '0';
+    document.body.append(input);
+    input.select();
+    document.execCommand('copy');
+    input.remove();
+  }
+  setPlaceShareStatus(card, 'Link copied');
+  window.setTimeout(() => setPlaceShareStatus(card, ''), 3000);
+}
+
+placeCards.forEach((card) => {
+  const shareButton = card.querySelector('[data-share-place]');
+  shareButton?.addEventListener('click', async () => {
+    const pageUrl = new URL(window.location.pathname, window.location.origin);
+    pageUrl.searchParams.set('place', card.dataset.placeId);
+    const shareData = {
+      title: `${card.dataset.placeName} | MITS Kochi`,
+      text: `View ${card.dataset.placeName} on the MITS campus map.`,
+      url: pageUrl.toString(),
+    };
+
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+        setPlaceShareStatus(card, 'Shared');
+      } catch (error) {
+        if (error?.name !== 'AbortError') await copyShareLink(card, pageUrl.toString());
+      }
+    } else {
+      await copyShareLink(card, pageUrl.toString());
+    }
+  });
+});
+
+if (directPlaceId) {
+  const matchedCard = placeCards.find((card) => card.dataset.placeId === directPlaceId);
+  if (matchedCard) {
+    placeCards.forEach((card) => {
+      card.hidden = card !== matchedCard;
+    });
+    if (placeResultsStatus) placeResultsStatus.textContent = `Showing 1 ${placeLabel}`;
+    window.setTimeout(() => {
+      matchedCard.scrollIntoView({
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        block: 'start',
+      });
+      matchedCard.classList.add('is-direct-link');
+    }, 1100);
+  }
+}
+
 /* Academic Team directory filters */
 const facultySearch = document.querySelector('#faculty-search');
 const departmentFilter = document.querySelector('#department-filter');
