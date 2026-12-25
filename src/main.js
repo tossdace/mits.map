@@ -652,10 +652,27 @@ if (makerGrid) {
     card.append(photo, text);
     return card;
   };
+  // Lines added by each person. GitHub answers 202 while it is still counting, so retry.
+  const showLines = async (attempt = 1) => {
+    const response = await fetch('https://api.github.com/repos/tossdace/mits.map/stats/contributors');
+    if (response.status === 202 && attempt < 4) {
+      window.setTimeout(() => showLines(attempt + 1).catch(() => {}), 3000);
+      return;
+    }
+    if (response.status !== 200) return;
+    for (const { author, weeks } of await response.json()) {
+      const card = makerGrid.querySelector(`.maker[href$="/${author?.login}"]`);
+      if (!card) continue;
+      const lines = weeks.reduce((total, week) => total + week.a, 0);
+      const line = Object.assign(document.createElement('small'), { textContent: `${lines.toLocaleString('en-IN')} lines added` });
+      card.querySelector('strong').parentElement.append(line);
+    }
+  };
   github('repos/tossdace/mits.map/contributors')
     .then((people) => Promise.all(people
       .filter((person) => person.type === 'User')
       .map((person) => github(`users/${person.login}`).catch(() => person))))
     .then((people) => { if (people.length) makerGrid.replaceChildren(...people.map(makerCard)); })
+    .then(() => showLines())
     .catch(() => {}); // GitHub unreachable or rate limited: keep the built-in list.
 }
