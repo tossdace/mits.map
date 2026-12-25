@@ -14,7 +14,7 @@
     document.documentElement.dataset.theme =
       savedTheme === 'dark' || savedTheme === 'light'
         ? savedTheme
-        : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        : 'dark';
     if (brandThemes.includes(savedBrandTheme)) {
       document.documentElement.style.setProperty('--brand-accent', savedBrandTheme);
     }

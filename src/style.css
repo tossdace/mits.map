@@ -3779,3 +3779,27 @@ html[data-theme="dark"] :is(.auth-switch a, .auth-link, .password-wrap button) {
 .faculty-toggle { font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .faculty-entry .faculty-map { display: inline-block; margin-top: 0.5rem; padding: 0.4rem 0.8rem; border-radius: 0.5rem; background: var(--color-brand-600); color: #fff; font-size: 0.75rem; font-weight: 700; text-decoration: none; }
 .faculty-entry .faculty-map[hidden] { display: none; }
+
+/* Festive premium finish: one serif, gold hairlines, the same card and button everywhere */
+:root { --gold: #c9a24b; --display: 'Fraunces', Georgia, serif; }
+:is(h1, h2, .location-card h3, .faculty-toggle) { font-family: var(--display); letter-spacing: -0.01em; }
+.route-stop svg { width: 0.95rem; height: 0.95rem; }
+:is(.location-card, .student-resource, .faculty-entry, .profile-card, .space-card, .space-search-panel, .staff-coming-card, .faculty-filters) {
+  border-radius: 1.1rem !important;
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent) !important;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.5) inset, 0 14px 30px -18px rgb(92 20 20 / 0.45);
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+:is(.location-card, .student-resource, .faculty-entry):hover { transform: translateY(-4px); box-shadow: 0 22px 36px -18px rgb(92 20 20 / 0.55); }
+:is(.account-button, .profile-primary-button, .faculty-entry .faculty-map) {
+  border-radius: 999px !important;
+  border: 1px solid var(--gold);
+  box-shadow: 0 0 0 2px rgb(201 162 75 / 0.22), 0 8px 18px -10px rgb(92 20 20 / 0.7);
+}
+/* no boxes inside boxes */
+html .faculty-page .faculty-group { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0; }
+.faculty-group-heading { padding-bottom: 0.6rem; border-bottom: 1px solid var(--gold); margin-bottom: 1rem; }
+:is(#features h2, .student-support-section h2)::after { content: "✦"; display: block; font-size: 1rem; color: var(--gold); margin-top: 0.4rem; }
+.student-support-section h2::after { text-align: left; }
+.times-note { grid-column: 1 / -1; font-size: 0.78rem; opacity: 0.75; }
+@media (prefers-reduced-motion: reduce) { :is(.location-card, .student-resource, .faculty-entry):hover { transform: none; } }

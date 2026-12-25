@@ -1,6 +1,6 @@
 import './style.css';
 import './auth.js';
-import { whereIs } from './timetable.js';
+import { whereIs, ESTIMATED } from './timetable.js';
 import christmasSnowflakeUrl from './christmas-snowflake.svg';
 
 /* Theme toggle */
@@ -483,6 +483,10 @@ const teachers = [...document.querySelectorAll('[data-faculty-member]')].map((me
 });
 const showRooms = () => teachers.forEach(([name, room]) => { room.textContent = whereIs(name); });
 showRooms();
+if (ESTIMATED && teachers.length) {
+  const note = Object.assign(document.createElement('p'), { className: 'times-note', textContent: 'Live rooms use estimated period times.' });
+  document.querySelector('[data-faculty-member]').closest('.faculty-group').before(note);
+}
 window.setInterval(showRooms, 60_000);
 
 /* Academic Team directory filters */
