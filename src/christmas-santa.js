@@ -1,15 +1,15 @@
-import { mountSanta, unmountSanta } from './santa3d.js';
+import { mountSanta, stopSantaJingle, unmountSanta } from './santa3d.js';
 
 let cleanupSanta = null;
 let mounting = null;
 let lifecycle = 0;
 let christmasEnabled = document.documentElement.dataset.christmas === 'true';
 
-async function startSanta(audio, primingPromise, bellContext, bellResumePromise) {
+async function startSanta(audio, primingPromise, jingleAudio, jinglePrimingPromise) {
   if (!christmasEnabled || cleanupSanta || mounting) return;
 
   const attempt = ++lifecycle;
-  const request = mountSanta(audio, primingPromise, bellContext, bellResumePromise);
+  const request = mountSanta(audio, primingPromise, jingleAudio, jinglePrimingPromise);
   const tracked = request
     .then((cleanup) => {
       if (!christmasEnabled || attempt !== lifecycle) {
@@ -35,13 +35,14 @@ document.addEventListener('mits:meet-santa-request', (event) => {
   void startSanta(
     event.detail?.audio,
     event.detail?.primingPromise,
-    event.detail?.bellContext,
-    event.detail?.bellResumePromise,
+    event.detail?.jingleAudio,
+    event.detail?.jinglePrimingPromise,
   );
 });
 
 document.addEventListener('mits:christmas-mode-change', (event) => {
   christmasEnabled = event.detail.enabled;
+  if (!christmasEnabled) stopSantaJingle();
   if (!christmasEnabled && mounting) {
     lifecycle++;
     unmountSanta();

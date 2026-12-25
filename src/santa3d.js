@@ -42,11 +42,14 @@ function buildSanta(T) {
     add(eye, ball, white, [-0.03, 0.048, 0.164], [0.033, 0.036, 0.018]);
     add(eye, ball, white, [0.032, -0.044, 0.163], [0.014, 0.016, 0.012]);
     const brow = new T.CatmullRomCurve3([
-      new T.Vector3(side * -0.15, 0.2, 0.52),
-      new T.Vector3(side * -0.04, 0.25, 0.56),
-      new T.Vector3(side * 0.09, 0.22, 0.53),
+      new T.Vector3(side * 0.15, 0.22, 0.55),
+      new T.Vector3(side * 0.28, 0.3, 0.56),
+      new T.Vector3(side * 0.41, 0.23, 0.5),
     ]);
     add(head, new T.TubeGeometry(brow, 12, 0.035, 8, false), white);
+    [brow.points[0], brow.points[brow.points.length - 1]].forEach((point) => {
+      add(head, ball, white, [point.x, point.y, point.z], [0.035, 0.035, 0.035]);
+    });
     add(head, ball, pink, [side * 0.43, -0.13, 0.43], [0.15, 0.1, 0.045]);
     return eye;
   });
@@ -150,124 +153,103 @@ function buildSanta(T) {
 let activeSanta = null;
 let mountingSanta = null;
 let mountGeneration = 0;
-let activeBellStop = null;
-let pendingBellContext = null;
+let activeJingleStop = null;
+let pendingJingleAudio = null;
 
-function closeBellContext(context) {
-  if (!context || context.state === 'closed') return;
-  try {
-    context.close().catch(() => {});
-  } catch {
-    // The context may already have closed during browser or page cleanup.
-  }
+function releaseJingleAudio(audio) {
+  if (!audio) return;
+  audio.pause();
+  audio.loop = false;
+  audio.muted = true;
+  audio.currentTime = 0;
+  audio.removeAttribute('src');
+  audio.load();
 }
 
-function startJingleBells(context, resumePromise) {
-  if (!context) return () => {};
-  activeBellStop?.();
+function seekJingleToStart(audio) {
+  return new Promise((resolve, reject) => {
+    let seekTimer = 0;
+    const finish = (error) => {
+      window.clearTimeout(seekTimer);
+      audio.removeEventListener('seeked', onSeeked);
+      audio.removeEventListener('error', onSeekError);
+      if (error) reject(error);
+      else resolve();
+    };
+    const onSeeked = () => {
+      if (audio.currentTime <= 0.08 && audio.readyState >= 2) finish();
+      else finish(new Error('Jingle music did not seek to the beginning.'));
+    };
+    const onSeekError = () => finish(new Error('Jingle music could not seek.'));
 
-  let master;
-  try {
-    master = context.createGain();
-    master.gain.value = 0.48;
-    master.connect(context.destination);
-  } catch {
-    closeBellContext(context);
+    try {
+      if (audio.readyState < 2) {
+        finish(new Error('Jingle music is not ready to play.'));
+        return;
+      }
+      if (audio.currentTime <= 0.025) {
+        audio.currentTime = 0;
+        finish();
+        return;
+      }
+      audio.addEventListener('seeked', onSeeked);
+      audio.addEventListener('error', onSeekError);
+      seekTimer = window.setTimeout(() => finish(new Error('Jingle music seek timed out.')), 1800);
+      audio.currentTime = 0;
+    } catch (error) {
+      finish(error);
+    }
+  });
+}
+
+function startJingleMusic(audio, primingPromise) {
+  if (!audio || !primingPromise) {
+    releaseJingleAudio(audio);
     return () => {};
   }
-
+  activeJingleStop?.();
   let stopped = false;
-  let scheduler = 0;
-  let nextPhraseAt = 0;
-  const oscillators = new Set();
   const stop = () => {
     if (stopped) return;
     stopped = true;
-    window.clearInterval(scheduler);
-    scheduler = 0;
-    const now = context.currentTime;
-    try {
-      master.gain.cancelScheduledValues(now);
-      master.gain.setTargetAtTime(0.0001, now, 0.012);
-    } catch {}
-    oscillators.forEach((oscillator) => {
-      try { oscillator.stop(now + 0.025); } catch {}
-    });
-    if (activeBellStop === stop) activeBellStop = null;
-    closeBellContext(context);
+    if (activeJingleStop === stop) activeJingleStop = null;
+    audio.removeEventListener('ended', onEnded);
+    audio.removeEventListener('error', onError);
+    releaseJingleAudio(audio);
   };
+  const onEnded = () => stop();
+  const onError = () => stop();
+  activeJingleStop = stop;
+  audio.addEventListener('ended', onEnded);
+  audio.addEventListener('error', onError);
 
-  const playChime = (frequency, at) => {
-    if (stopped || context.state !== 'running') return;
-    const fundamental = context.createOscillator();
-    const overtone = context.createOscillator();
-    const overtoneGain = context.createGain();
-    const envelope = context.createGain();
-    fundamental.type = 'sine';
-    fundamental.frequency.setValueAtTime(frequency, at);
-    overtone.type = 'sine';
-    overtone.frequency.setValueAtTime(frequency * 2.76, at);
-    overtoneGain.gain.value = 0.16;
-    envelope.gain.setValueAtTime(0.0001, at);
-    envelope.gain.exponentialRampToValueAtTime(0.022, at + 0.035);
-    envelope.gain.exponentialRampToValueAtTime(0.0001, at + 1.18);
-    fundamental.connect(envelope);
-    overtone.connect(overtoneGain);
-    overtoneGain.connect(envelope);
-    envelope.connect(master);
-    oscillators.add(fundamental);
-    oscillators.add(overtone);
-    const dispose = () => {
-      oscillators.delete(fundamental);
-      oscillators.delete(overtone);
-      fundamental.disconnect();
-      overtone.disconnect();
-      overtoneGain.disconnect();
-      envelope.disconnect();
-    };
-    fundamental.addEventListener('ended', dispose, { once: true });
-    fundamental.start(at);
-    overtone.start(at);
-    fundamental.stop(at + 1.22);
-    overtone.stop(at + 1.22);
-  };
-
-  const phrases = [
-    [[1046.5, 0], [1318.5, 0.62], [1568, 1.3], [1174.7, 1.95], [1396.9, 2.55]],
-    [[1174.7, 0], [1396.9, 0.68], [1760, 1.37], [1318.5, 2.03], [1568, 2.62]],
-    [[988, 0], [1244.5, 0.6], [1480, 1.28], [1174.7, 1.98], [1396.9, 2.58]],
-  ];
-  let phraseIndex = 0;
-  const schedule = () => {
+  Promise.resolve(primingPromise).then(async () => {
     if (stopped) return;
-    const horizon = context.currentTime + 0.32;
-    while (nextPhraseAt < horizon) {
-      const phrase = phrases[phraseIndex % phrases.length];
-      phraseIndex += 1;
-      phrase.forEach(([frequency, offset]) => playChime(frequency, nextPhraseAt + offset));
-      nextPhraseAt += 3.8;
-    }
-  };
-
-  activeBellStop = stop;
-  const ready = resumePromise || (context.state === 'running' ? Promise.resolve() : context.resume());
-  Promise.resolve(ready).then(() => {
-    if (stopped) return;
-    if (context.state !== 'running') {
+    if (audio.paused || audio.ended || audio.readyState < 2) {
       stop();
       return;
     }
-    nextPhraseAt = context.currentTime + 0.04;
-    schedule();
-    scheduler = window.setInterval(schedule, 160);
+    try {
+      await seekJingleToStart(audio);
+    } catch {
+      stop();
+      return;
+    }
+    if (stopped) return;
+    if (audio.paused || audio.ended || audio.readyState < 2 || audio.currentTime > 0.08) {
+      stop();
+      return;
+    }
+    audio.loop = false;
+    audio.muted = false;
   }, stop);
   return stop;
 }
 
-export function stopSantaBells() {
-  activeBellStop?.();
-  closeBellContext(pendingBellContext);
-  pendingBellContext = null;
+export function stopSantaJingle() {
+  activeJingleStop?.();
+  releaseJingleAudio(pendingJingleAudio);
+  pendingJingleAudio = null;
 }
 
 function disposeScene(scene) {
@@ -290,13 +272,13 @@ function disposeScene(scene) {
   geometries.forEach((geometry) => geometry.dispose());
 }
 
-async function createSanta(generation, preparedAudio, audioPrimingPromise, bellContext, bellResumePromise) {
+async function createSanta(generation, preparedAudio, audioPrimingPromise, preparedJingleAudio, jinglePrimingPromise) {
   const host = document.createElement('div');
   const root = host.attachShadow({ mode: 'open' });
   const T = await import('three');
   if (generation !== mountGeneration) {
-    closeBellContext(bellContext);
-    if (pendingBellContext === bellContext) pendingBellContext = null;
+    releaseJingleAudio(preparedJingleAudio);
+    if (pendingJingleAudio === preparedJingleAudio) pendingJingleAudio = null;
     return () => {};
   }
   const renderer = new T.WebGLRenderer({ alpha: true, antialias: true });
@@ -304,8 +286,8 @@ async function createSanta(generation, preparedAudio, audioPrimingPromise, bellC
   if (generation !== mountGeneration) {
     renderer.dispose();
     renderer.forceContextLoss();
-    closeBellContext(bellContext);
-    if (pendingBellContext === bellContext) pendingBellContext = null;
+    releaseJingleAudio(preparedJingleAudio);
+    if (pendingJingleAudio === preparedJingleAudio) pendingJingleAudio = null;
     return () => {};
   }
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -500,7 +482,7 @@ async function createSanta(generation, preparedAudio, audioPrimingPromise, bellC
     if (elapsed >= finishAt) {
       clip.style.transform = 'translate3d(138%,0,0)';
       renderer.render(s.scene, camera);
-      stopBellPlayback();
+      stopJinglePlayback();
       raf = 0;
       exitTimer = window.setTimeout(() => {
         cleanup();
@@ -693,7 +675,7 @@ async function createSanta(generation, preparedAudio, audioPrimingPromise, bellC
     disposed = true;
     cancelAnimationFrame(raf);
     window.clearTimeout(exitTimer);
-    stopBellPlayback();
+    stopJinglePlayback();
     audioStatus = 'stopped';
     audio.removeEventListener('ended', onAudioEnded);
     audio.removeEventListener('error', onAudioError);
@@ -715,10 +697,11 @@ async function createSanta(generation, preparedAudio, audioPrimingPromise, bellC
   document.body.append(host);
   startedAt = last = performance.now();
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const stopBellPlayback = reducedMotion ? () => {} : startJingleBells(bellContext, bellResumePromise);
-  if (pendingBellContext === bellContext) pendingBellContext = null;
+  const stopJinglePlayback = reducedMotion
+    ? () => releaseJingleAudio(preparedJingleAudio)
+    : startJingleMusic(preparedJingleAudio, jinglePrimingPromise);
+  if (pendingJingleAudio === preparedJingleAudio) pendingJingleAudio = null;
   if (reducedMotion) {
-    closeBellContext(bellContext);
     exitTimer = window.setTimeout(() => {
       cleanup();
       document.dispatchEvent(new Event('mits:santa-finished'));
@@ -730,19 +713,19 @@ async function createSanta(generation, preparedAudio, audioPrimingPromise, bellC
   return cleanup;
 }
 
-export async function mountSanta(audio, audioPrimingPromise, bellContext, bellResumePromise) {
+export async function mountSanta(audio, audioPrimingPromise, jingleAudio, jinglePrimingPromise) {
   if (activeSanta) return activeSanta.cleanup;
   if (!mountingSanta) {
     const generation = ++mountGeneration;
-    pendingBellContext = bellContext;
-    const pending = createSanta(generation, audio, audioPrimingPromise, bellContext, bellResumePromise);
+    pendingJingleAudio = jingleAudio;
+    const pending = createSanta(generation, audio, audioPrimingPromise, jingleAudio, jinglePrimingPromise);
     const guarded = pending.then((cleanup) => {
-      if (pendingBellContext === bellContext) pendingBellContext = null;
+      if (pendingJingleAudio === jingleAudio) pendingJingleAudio = null;
       return cleanup;
     }, (error) => {
-      if (pendingBellContext === bellContext) {
-        closeBellContext(bellContext);
-        pendingBellContext = null;
+      if (pendingJingleAudio === jingleAudio) {
+        releaseJingleAudio(jingleAudio);
+        pendingJingleAudio = null;
       }
       throw error;
     });
@@ -758,5 +741,5 @@ export function unmountSanta() {
   mountGeneration++;
   mountingSanta = null;
   activeSanta?.cleanup();
-  stopSantaBells();
+  stopSantaJingle();
 }
