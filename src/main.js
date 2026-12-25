@@ -37,6 +37,14 @@ if (christmasModeEnabled) {
 }
 
 const homeHero = document.querySelector('#home.hero-bg');
+let christmasSantaModule = null;
+if (homeHero) {
+  christmasSantaModule = import('./christmas-santa.js').catch((error) => {
+    console.error('Could not load the Christmas Santa feature.', error);
+    return null;
+  });
+}
+
 if (homeHero) {
   const snowfall = document.createElement('div');
   snowfall.className = 'hero-snowfall';
@@ -271,6 +279,47 @@ if (christmasNav) {
   }
 }
 
+if (homeHero) {
+  const meetSantaButton = document.createElement('button');
+  meetSantaButton.type = 'button';
+  meetSantaButton.className = 'meet-santa-button';
+  meetSantaButton.textContent = 'Meet Santa 🎅';
+  meetSantaButton.setAttribute('aria-label', 'Meet Santa');
+  meetSantaButton.addEventListener('click', async () => {
+    if (meetSantaButton.disabled || christmasRoot.dataset.christmas !== 'true') return;
+    meetSantaButton.disabled = true;
+
+    // Prime this media element during the user gesture so playback at the
+    // twirl can pass browser autoplay checks. It remains silent until then.
+    const audio = new Audio('/audio/santa-greeting.mp3');
+    audio.preload = 'auto';
+    audio.muted = true;
+    audio.loop = true;
+    let primingPromise;
+    try {
+      primingPromise = audio.play();
+    } catch (error) {
+      primingPromise = Promise.reject(error);
+    }
+    // Keep the click-time rejection handled even if the Santa module is still loading.
+    primingPromise.catch(() => {});
+
+    const santaModule = await christmasSantaModule;
+    if (!santaModule || christmasRoot.dataset.christmas !== 'true') {
+      audio.pause();
+      audio.removeAttribute('src');
+      audio.load();
+      meetSantaButton.disabled = false;
+      return;
+    }
+
+    document.dispatchEvent(new CustomEvent('mits:meet-santa-request', {
+      detail: { audio, primingPromise },
+    }));
+  });
+  homeHero.append(meetSantaButton);
+}
+
 let christmasTransitionTimeout;
 christmasToggle.addEventListener('click', () => {
   const enabled = christmasRoot.dataset.christmas !== 'true';
@@ -283,6 +332,7 @@ christmasToggle.addEventListener('click', () => {
     delete christmasRoot.dataset.christmas;
     localStorage.setItem(christmasModeKey, 'false');
   }
+  document.dispatchEvent(new CustomEvent('mits:christmas-mode-change', { detail: { enabled } }));
   updateChristmasToggle(enabled);
   window.clearTimeout(christmasTransitionTimeout);
   christmasTransitionTimeout = window.setTimeout(() => {
@@ -291,45 +341,6 @@ christmasToggle.addEventListener('click', () => {
 });
 
 updateChristmasToggle(christmasModeEnabled);
-
-/* Santa caps on a few places (shown only in Christmas mode) */
-const santaCap = `<svg class="santa-cap" viewBox="0 0 40 32" aria-hidden="true">
-  <path fill="#dc2626" d="M5 25C8 10 18 3 27 6c6 2 8 8 8 14l-5-3-1 8z"/>
-  <rect x="2" y="23" width="30" height="7" rx="3.5" fill="#fff" stroke="#e5e7eb"/>
-  <circle cx="35" cy="21" r="4" fill="#fff" stroke="#e5e7eb"/>
-</svg>`;
-document.querySelectorAll('#home h1 span, .location-card-visual, .space-heading h1').forEach((host) => {
-  const wrap = document.createElement('span');
-  wrap.className = 'santa-cap-host';
-  host.before(wrap);
-  wrap.innerHTML = santaCap;
-  wrap.prepend(host);
-});
-
-/* Santa sleigh flying across the home hero */
-if (homeHero) {
-  const deer = (x) => `<g transform="translate(${x} 0)">
-    <path d="M8 34h26l6-12 8 2 1 5-8 2-5 13H12z" fill="#b7793e"/>
-    <path d="M14 42 6 56m12-14 2 14m12-14 10 12m-6-13 14 8" stroke="#b7793e" stroke-width="3" stroke-linecap="round"/>
-    <path d="M41 22 36 8m3 8-8-3m12 9 4-15m-2 8 8-4" stroke="#fde68a" stroke-width="2" fill="none" stroke-linecap="round"/>
-  </g>`;
-  const sleigh = document.createElement('div');
-  sleigh.className = 'santa-sleigh';
-  sleigh.setAttribute('aria-hidden', 'true');
-  sleigh.innerHTML = `<svg viewBox="0 0 230 70">
-    <path d="M66 38 Q110 52 150 36 T205 34" stroke="#fbbf24" stroke-width="1.5" fill="none"/>
-    <circle cx="28" cy="27" r="13" fill="#166534"/>
-    <circle cx="51" cy="24" r="11" fill="#dc2626"/>
-    <circle cx="52" cy="14" r="7" fill="#fcd9b6"/>
-    <path d="M45 16q7 16 14 0-7 4-14 0z" fill="#fff"/>
-    <path d="M44 10q6-12 17-2z" fill="#dc2626"/><circle cx="62" cy="8" r="3" fill="#fff"/>
-    <path d="M8 28q6 8 20 8h24q8 0 14-10 4 16-6 25H20Q8 46 8 28z" fill="#b91c1c" stroke="#fbbf24" stroke-width="2"/>
-    <path d="M10 60h54q10 0 10-10M22 51v9m30-9v9" stroke="#fbbf24" stroke-width="3" fill="none" stroke-linecap="round"/>
-    ${deer(95)}${deer(160)}
-    <circle cx="209" cy="27" r="3" fill="#ef4444"/>
-  </svg>`;
-  homeHero.append(sleigh);
-}
 
 /* Accent color picker */
 const colorThemeToggle = document.querySelector('#color-theme-toggle');

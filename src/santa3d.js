@@ -1,29 +1,18 @@
-// 3D Christmas Santa for MITS Map. Needs `three`. To remove: delete this file and its <script> tag.
+// Procedural 3D Christmas Santa for MITS Map.
 const CSS = `:host{all:initial}
-.clip{position:fixed;right:0;bottom:var(--b,88px);z-index:40;overflow:hidden;pointer-events:none;padding:4px 8px 0 24px}
-.box{width:min(270px,60vw,40vh);min-width:150px;transform:translateX(115%);transition:width .9s}
-.in .box{transform:none;transition:transform 2.2s cubic-bezier(.2,.8,.3,1),width .9s}
-.compact .box{width:108px;min-width:0}
+.clip{position:fixed;right:0;bottom:var(--b,16px);z-index:40;overflow:visible;pointer-events:none;padding:4px 8px 0 24px;transform:translate3d(62%,16%,0);will-change:transform}
+.box{width:min(270px,60vw,40vh);min-width:150px}
 canvas{display:block;width:100%!important;height:auto!important;aspect-ratio:6/7}
-.bar{display:flex;justify-content:flex-end;gap:6px}
-button{pointer-events:auto;width:32px;height:32px;border-radius:50%;border:2px solid #f6c453;background:#146b3a;color:#fff;font:700 17px/1 system-ui;cursor:pointer}
-button:focus-visible{outline:3px solid #fff}
 i{position:absolute;top:-12px;color:#fff;font-style:normal;text-shadow:0 0 6px #9cf;animation:fall 3s linear infinite}
-i:nth-of-type(3n){color:#ffd76a}@keyframes fall{to{transform:translate(-20px,380px) rotate(200deg)}}
-.compact i{display:none}`;
-
-const KEY = 'mits-santa';
-const store = {
-  get() { try { return sessionStorage.getItem(KEY); } catch { return null; } },
-  set(v) { try { sessionStorage.setItem(KEY, v); } catch {} },
-};
+i:nth-of-type(3n){color:#ffd76a}@keyframes fall{to{transform:translate(-20px,380px) rotate(200deg)}}`;
 
 function buildSanta(T) {
   const scene = new T.Scene();
   const mat = (color, o) => new T.MeshStandardMaterial({ color, roughness: 0.6, ...o });
-  const red = mat(0xc8141e), white = mat(0xfafcff, { roughness: 0.9 }), skin = mat(0xf5b896),
-    black = mat(0x17171d, { roughness: 0.3 }), green = mat(0x146b3a), pink = mat(0xee8472),
-    gold = mat(0xf6c453, { metalness: 0.5, roughness: 0.3, emissive: 0x5a3b00 });
+  const red = mat(0xc8141e), white = mat(0xfafcff, { roughness: 0.92 }),
+    skin = mat(0xf5bd9e), black = mat(0x211c23, { roughness: 0.3 }),
+    green = mat(0x146b3a), pink = mat(0xee8472), iris = mat(0x456f9c),
+    gold = mat(0xf6c453, { metalness: 0.45, roughness: 0.32, emissive: 0x5a3b00 });
   const ball = new T.SphereGeometry(1, 28, 20);
   const add = (p, g, m, pos = [0, 0, 0], s = [1, 1, 1], r = [0, 0, 0]) => {
     const o = new T.Mesh(g, m);
@@ -35,45 +24,101 @@ function buildSanta(T) {
   const flat = [Math.PI / 2, 0, 0];
 
   const santa = group(scene);
-  add(santa, ball, red, [0, 1.6, 0], [0.92, 0.9, 0.78]);
-  add(santa, ring(0.86, 0.11), black, [0, 1.45, 0], [1.05, 0.9, 1], flat);
-  add(santa, new T.BoxGeometry(0.36, 0.3, 0.1), gold, [0, 1.45, 0.82]);
-  add(santa, new T.BoxGeometry(0.17, 0.13, 0.12), black, [0, 1.45, 0.83]);
-  add(santa, ring(0.64, 0.13), white, [0, 0.98, 0], [1, 0.88, 1], flat);
+  const body = group(santa);
+  const torso = add(body, ball, red, [0, 1.52, 0], [1.02, 1.08, 0.84]);
+  add(body, ring(0.88, 0.115), black, [0, 1.43, 0], [1.05, 0.92, 1], flat);
+  add(body, new T.BoxGeometry(0.36, 0.3, 0.1), gold, [0, 1.43, 0.83]);
+  add(body, new T.BoxGeometry(0.17, 0.13, 0.12), black, [0, 1.43, 0.84]);
+  for (const y of [1.82, 1.62, 1.22]) add(body, ball, gold, [0, y, 0.79], [0.055, 0.055, 0.035]);
+  add(body, ring(0.72, 0.13), white, [0, 0.74, 0], [1, 0.9, 1], flat);
 
-  const head = group(santa, [0, 2.8, 0.05]);
-  add(head, ball, skin, [0, 0, 0], [0.64, 0.62, 0.6]);
-  const open = group(head), happy = group(head);
-  for (const x of [-0.22, 0.22]) {
-    add(open, ball, black, [x, 0.08, 0.56], [0.08, 0.1, 0.06]);
-    add(open, ball, white, [x + 0.03, 0.12, 0.62], [0.025, 0.025, 0.02]);
-    add(happy, ring(0.1, 0.028, Math.PI), black, [x, 0.06, 0.59]);
-    add(head, ball, pink, [x * 1.7, -0.1, 0.47], [0.11, 0.09, 0.08]);
-    add(head, ball, white, [x * 0.8, -0.24, 0.6], [0.24, 0.11, 0.12], [0, 0, x]);
+  const head = group(body, [0, 2.77, 0.06]);
+  add(head, ball, skin, [0, 0, 0], [0.68, 0.66, 0.62]);
+  const eyes = [-1, 1].map((side) => {
+    const eye = group(head, [side * 0.245, 0.11, 0.5]);
+    add(eye, ball, white, [0, 0, 0.035], [0.15, 0.17, 0.085]);
+    add(eye, ball, iris, [0, -0.005, 0.105], [0.098, 0.12, 0.044]);
+    add(eye, ball, black, [0, -0.012, 0.143], [0.059, 0.079, 0.025]);
+    add(eye, ball, white, [-0.03, 0.048, 0.164], [0.033, 0.036, 0.018]);
+    add(eye, ball, white, [0.032, -0.044, 0.163], [0.014, 0.016, 0.012]);
+    const brow = new T.CatmullRomCurve3([
+      new T.Vector3(side * -0.15, 0.2, 0.52),
+      new T.Vector3(side * -0.04, 0.25, 0.56),
+      new T.Vector3(side * 0.09, 0.22, 0.53),
+    ]);
+    add(head, new T.TubeGeometry(brow, 12, 0.035, 8, false), white);
+    add(head, ball, pink, [side * 0.43, -0.13, 0.43], [0.15, 0.1, 0.045]);
+    return eye;
+  });
+  add(head, ball, pink, [0, -0.08, 0.62], [0.14, 0.12, 0.12]);
+
+  const beard = group(head, [0, -0.015, 0]);
+  for (const side of [-1, 1]) {
+    add(beard, ball, white, [side * 0.18, -0.2, 0.51], [0.23, 0.14, 0.13], [0, 0, side * 0.24]);
   }
-  add(head, ball, pink, [0, -0.11, 0.66], [0.13, 0.12, 0.11]);
-  [[-0.5, -0.22, 0.24, 0.22], [0.5, -0.22, 0.24, 0.22], [-0.34, -0.44, 0.38, 0.27], [0.34, -0.44, 0.38, 0.27],
-    [0, -0.55, 0.4, 0.33], [0, -0.78, 0.36, 0.22]].forEach(([x, y, z, s]) => add(head, ball, white, [x, y, z], [s, s, s]));
-  add(head, new T.ConeGeometry(0.6, 0.95, 32), red, [0.1, 0.8, -0.05], [1, 1, 1], [0, 0, -0.28]);
-  add(head, ring(0.57, 0.13), white, [0, 0.4, 0], [1, 1, 1], [Math.PI / 2 - 0.1, 0, 0]);
-  add(head, ball, white, [0.34, 1.26, -0.05], [0.18, 0.18, 0.18]);
+  const smile = group(head);
+  const smileCurve = new T.CatmullRomCurve3([
+    new T.Vector3(-0.2, -0.34, 0.68),
+    new T.Vector3(0, -0.41, 0.72),
+    new T.Vector3(0.2, -0.34, 0.68),
+  ]);
+  add(smile, new T.TubeGeometry(smileCurve, 16, 0.027, 8, false), black);
+  add(smile, ball, pink, [0, -0.49, 0.7], [0.09, 0.035, 0.025]);
+  [
+    [-0.51, -0.3, 0.25, 0.22], [0.51, -0.3, 0.25, 0.22],
+    [-0.42, -0.48, 0.38, 0.28], [0.42, -0.48, 0.38, 0.28],
+    [-0.22, -0.61, 0.48, 0.31], [0.22, -0.61, 0.48, 0.31],
+    [0, -0.72, 0.48, 0.29], [0, -0.88, 0.38, 0.2],
+  ].forEach(([x, y, z, size]) => add(beard, ball, white, [x, y, z], [size, size, size]));
 
-  const limb = new T.CapsuleGeometry(0.2, 0.7, 8, 16);
+  const hat = group(head, [0, 0.43, -0.015]);
+  add(hat, ring(0.53, 0.105), white, [0, 0, 0], [1, 1, 1], flat);
+  add(hat, new T.CylinderGeometry(0.29, 0.5, 0.58, 32, 1), red, [0, 0.29, -0.015]);
+  const hatTip = group(hat, [0, 0.55, -0.015]);
+  add(hatTip, new T.ConeGeometry(0.3, 0.42, 32), red, [0, 0.18, 0]);
+  add(hatTip, ball, white, [0, 0.4, 0], [0.17, 0.17, 0.17]);
+
+  const upperArm = new T.CapsuleGeometry(0.17, 0.3, 6, 12);
+  const lowerArm = new T.CapsuleGeometry(0.15, 0.28, 6, 12);
   const arm = (x) => {
-    const g = group(santa, [x, 2.05, 0]);
-    add(g, limb, red, [0, -0.45, 0]);
-    add(g, ring(0.2, 0.08), white, [0, -0.85, 0], [1, 1, 1], flat);
-    add(g, ball, green, [0, -1.05, 0], [0.21, 0.23, 0.2]);
-    return g;
+    const pivot = group(body, [x, 1.96, 0]);
+    add(pivot, ball, red, [0, -0.08, 0], [0.22, 0.23, 0.21]);
+    add(pivot, upperArm, red, [0, -0.25, 0]);
+    const elbow = group(pivot, [0, -0.46, 0]);
+    add(elbow, ball, red, [0, 0, 0], [0.16, 0.16, 0.16]);
+    add(elbow, lowerArm, red, [0, -0.18, 0]);
+    add(elbow, ring(0.155, 0.055), white, [0, -0.36, 0], [1, 1, 1], flat);
+    const hand = group(elbow, [0, -0.42, 0.02]);
+    add(hand, ball, green, [0, -0.11, 0], [0.22, 0.23, 0.19]);
+    for (let finger = -1; finger <= 1; finger++) {
+      add(hand, ball, green, [finger * 0.1, -0.18, 0.12], [0.075, 0.095, 0.08]);
+    }
+    return { pivot, elbow, hand };
   };
+  const upperLeg = new T.CapsuleGeometry(0.14, 0.2, 6, 12);
+  const lowerLeg = new T.CapsuleGeometry(0.13, 0.14, 6, 12);
   const leg = (x) => {
-    const g = group(santa, [x, 1.05, 0]);
-    add(g, limb, red, [0, -0.35, 0], [1.1, 0.8, 1.1]);
-    add(g, ring(0.21, 0.08), white, [0, -0.7, 0], [1, 1, 1], flat);
-    add(g, ball, black, [0, -0.87, 0.14], [0.29, 0.19, 0.42]);
-    return g;
+    const pivot = group(body, [x, 1.08, 0]);
+    add(pivot, upperLeg, red, [0, -0.23, 0]);
+    const knee = group(pivot, [0, -0.45, 0]);
+    add(knee, ball, red, [0, 0, 0], [0.15, 0.15, 0.15]);
+    add(knee, lowerLeg, red, [0, -0.18, 0]);
+    add(knee, ring(0.145, 0.05), white, [0, -0.31, 0], [1, 1, 1], flat);
+    const foot = group(knee, [0, -0.36, 0.08]);
+    add(foot, ball, black, [0, -0.1, 0], [0.23, 0.16, 0.3]);
+    add(foot, ball, black, [0, -0.15, 0.12], [0.26, 0.12, 0.35]);
+    add(foot, new T.BoxGeometry(0.09, 0.11, 0.035), gold, [0, -0.1, 0.42]);
+    return { pivot, knee, foot };
   };
-  const parts = { santa, open, happy, al: arm(-0.78), ar: arm(0.78), ll: leg(-0.36), lr: leg(0.36) };
+  const leftArm = arm(-0.79), rightArm = arm(0.79);
+  const leftLeg = leg(-0.38), rightLeg = leg(0.38);
+  const parts = {
+    santa, body, torso, head, beard, smile, hat, hatTip, eyes,
+    al: leftArm.pivot, ar: rightArm.pivot, el: leftArm.elbow, er: rightArm.elbow,
+    leftHand: leftArm.hand, rightHand: rightArm.hand,
+    ll: leftLeg.pivot, lr: rightLeg.pivot, kl: leftLeg.knee, kr: rightLeg.knee,
+    leftFoot: leftLeg.foot, rightFoot: rightLeg.foot,
+  };
 
   const c = document.createElement('canvas');
   c.width = 1024; c.height = 512;
@@ -85,7 +130,7 @@ function buildSanta(T) {
   const tex = new T.CanvasTexture(c);
   tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
 
-  const board = group(santa, [0, 1.35, 1.2]);
+  const board = group(body, [0, 1.35, 1.2]);
   add(board, new T.BoxGeometry(2.9, 1.5, 0.12), gold);
   add(board, new T.PlaneGeometry(2.72, 1.34), new T.MeshBasicMaterial({ map: tex }), [0, 0, 0.065]);
   const lights = [0xffd54a, 0xff4d4d, 0x4ade80, 0x60c8ff].map((k) => mat(k, { emissive: k }));
@@ -102,88 +147,473 @@ function buildSanta(T) {
   return { scene, board, lights, ...parts };
 }
 
-// arm spread, lifted leg, body tilt, hop height, board size
-const POSES = {
-  walk: [0.5, 0.5, 0, 0, 0, 0], ballet: [2.6, 2.6, 0.9, 0, 0.3, 0], spin: [2.6, 2.6, 0.9, 0, 0.3, 0],
-  pose: [2.7, 1.5, 1.3, 0.2, 0.1, 0], reach: [-0.3, -0.3, 0, 0, 0, 0], hold: [1.15, 1.15, 0, 0, 0, 1],
-};
+let activeSanta = null;
+let mountingSanta = null;
+let mountGeneration = 0;
 
-async function mount() {
-  if (store.get() === 'closed') return;
+function disposeScene(scene) {
+  const geometries = new Set();
+  const materials = new Set();
+  const textures = new Set();
+  scene.traverse((object) => {
+    if (object.geometry) geometries.add(object.geometry);
+    if (object.material) {
+      for (const material of Array.isArray(object.material) ? object.material : [object.material]) {
+        materials.add(material);
+        for (const value of Object.values(material)) {
+          if (value?.isTexture) textures.add(value);
+        }
+      }
+    }
+  });
+  textures.forEach((texture) => texture.dispose());
+  materials.forEach((material) => material.dispose());
+  geometries.forEach((geometry) => geometry.dispose());
+}
+
+async function createSanta(generation, preparedAudio, audioPrimingPromise) {
   const host = document.createElement('div');
   const root = host.attachShadow({ mode: 'open' });
-  let T, renderer;
-  try {
-    T = await import('three');
-    renderer = new T.WebGLRenderer({ alpha: true, antialias: true });
-    await document.fonts?.load('800 100px Fraunces').catch(() => {});
-  } catch (e) { console.warn('Santa skipped:', e); return; }
+  const T = await import('three');
+  if (generation !== mountGeneration) return () => {};
+  const renderer = new T.WebGLRenderer({ alpha: true, antialias: true });
+  await document.fonts?.load('800 100px Fraunces').catch(() => {});
+  if (generation !== mountGeneration) {
+    renderer.dispose();
+    renderer.forceContextLoss();
+    return () => {};
+  }
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   const flakes = Array.from({ length: 16 }, (_, n) => `<i style="left:${(n * 37) % 95}%;font-size:${8 + (n % 4) * 3}px;animation-delay:-${(n % 8) * 0.4}s">${n % 3 ? '❄' : '✦'}</i>`).join('');
-  root.innerHTML = `<style>${CSS}</style><div class="clip">${flakes}<div class="box"><div class="bar"><button class="re" aria-label="Replay Santa">↻</button><button class="x" aria-label="Close Santa">×</button></div></div></div>`;
+  root.innerHTML = `<style>${CSS}</style><div class="clip">${flakes}<div class="box"></div></div>`;
+  root.querySelectorAll('i').forEach((flake) => flake.setAttribute('aria-hidden', 'true'));
   const clip = root.querySelector('.clip');
   const canvas = renderer.domElement;
   canvas.setAttribute('role', 'img');
   canvas.setAttribute('aria-label', 'Santa dancing, then holding a MERRY CHRISTMAS! 🎄 sign');
   root.querySelector('.box').append(canvas);
-  document.body.append(host);
 
   const s = buildSanta(T);
+  s.board.scale.setScalar(0.001);
+  s.board.visible = false;
   const camera = new T.PerspectiveCamera(30, 6 / 7, 0.1, 50);
   camera.position.set(0, 2.7, 10); camera.lookAt(0, 2.15, 0);
 
-  let phase = 'walk', since = 0, raf = 0, last = 0, speed = 0, size = 0, timers = [];
-  const cur = [...POSES.walk];
-  const draw = (now) => {
-    const dt = Math.min((now - last) / 1000 || 0.016, 0.05); last = now;
-    const t = (now - since) / 1000, goal = POSES[phase], k = 1 - Math.exp(-dt * 9);
-    for (let i = 0; i < 5; i++) cur[i] += (goal[i] - cur[i]) * k;
-    speed += ((goal[5] - size) * 170 - speed * 13) * dt; size += speed * dt; // springy board pop
-    const step = phase === 'walk' && t < 2.2 ? Math.sin(t * 11) : 0;
-    s.al.rotation.z = -cur[0]; s.ar.rotation.z = cur[1];
-    s.lr.rotation.set(-step * 0.5, 0, cur[2]); s.ll.rotation.x = step * 0.5;
-    s.santa.rotation.z = cur[3] + step * 0.08;
-    s.santa.position.y = cur[4] + Math.abs(step) * 0.18;
-    const p = Math.min(t / 1.5, 1);
-    s.santa.rotation.y = phase === 'spin' ? Math.PI * 2 * p * p * (3 - 2 * p) : -0.12;
-    s.board.scale.setScalar(Math.max(size, 0.001)); s.board.visible = size > 0.02;
-    s.happy.visible = phase === 'hold'; s.open.visible = !s.happy.visible;
-    s.lights.forEach((m, i) => { m.emissiveIntensity = 0.7 + 0.6 * Math.sin(now / 250 + i * 1.7); });
-    renderer.render(s.scene, camera);
+  let raf = 0;
+  let exitTimer = 0;
+  let disposed = false;
+  let startedAt = 0;
+  let last = 0;
+  let boardSpeed = 0;
+  let boardSize = 0.001;
+  let leftArmState = -0.18;
+  let rightArmState = 0.18;
+  let leftElbowState = 0.12;
+  let rightElbowState = 0.12;
+  let leftWristState = 0;
+  let rightWristState = 0;
+  const peekDuration = 850;
+  const walkInDuration = 1600;
+  const greetDuration = 2100;
+  const twirlDuration = 3200;
+  const revealDuration = 650;
+  const boardHoldDuration = 3500;
+  const goodbyeDuration = 900;
+  const walkOffDuration = 2700;
+  const walkInStart = peekDuration;
+  const greetStart = walkInStart + walkInDuration;
+  const twirlStart = greetStart + greetDuration;
+  const revealStart = twirlStart + twirlDuration;
+  const holdStart = revealStart + revealDuration;
+  const normalGoodbyeStart = holdStart + boardHoldDuration;
+  let goodbyeStart = normalGoodbyeStart;
+  let walkOffStart = goodbyeStart + goodbyeDuration;
+  let finishAt = walkOffStart + walkOffDuration;
+  const clamp01 = (value) => Math.max(0, Math.min(1, value));
+  const smooth = (value) => {
+    const t = clamp01(value);
+    return t * t * (3 - 2 * t);
   };
-  const loop = (now) => { draw(now); raf = requestAnimationFrame(loop); };
-  const stop = () => { timers.forEach(clearTimeout); timers = []; cancelAnimationFrame(raf); };
-  const set = (p, cls) => { phase = p; since = performance.now(); if (cls) clip.className = `clip ${cls}`; };
-  const still = () => { set('hold'); cur.splice(0, 6, ...POSES.hold); size = 1; speed = 0; draw(since); };
-  const rest = () => { stop(); clip.className = 'clip in compact'; still(); };
-  const at = (ms, fn) => timers.push(setTimeout(fn, ms));
-  const play = () => {
-    stop(); size = speed = 0; cur.splice(0, 6, ...POSES.walk);
-    clip.className = 'clip'; void clip.offsetWidth;
-    set('walk', 'in'); last = since; raf = requestAnimationFrame(loop);
-    [[2400, 'ballet'], [3200, 'spin'], [4800, 'pose'], [6200, 'reach'], [6800, 'hold']].forEach(([ms, p]) => at(ms, () => set(p)));
-    at(12000, () => { clip.className = 'clip in compact'; });
-    at(13000, () => cancelAnimationFrame(raf)); // stop rendering once he is parked
-    store.set('played');
+  const mix = (from, to, amount) => from + (to - from) * amount;
+  const audio = preparedAudio || new Audio('/audio/santa-greeting.mp3');
+  audio.preload = 'auto';
+  audio.controls = false;
+  let audioAttempted = false;
+  let audioStatus = 'idle';
+  let audioStartElapsed = 0;
+  let audioHardEnd = Infinity;
+  let audioPendingTimer = 0;
+  let cleanup;
+
+  const updateTimeline = () => {
+    walkOffStart = goodbyeStart + goodbyeDuration;
+    finishAt = walkOffStart + walkOffDuration;
   };
+  const releaseAudio = () => {
+    window.clearTimeout(audioPendingTimer);
+    audioPendingTimer = 0;
+    audio.pause();
+    audio.currentTime = 0;
+    audio.removeAttribute('src');
+    audio.load();
+  };
+  const finishAudio = (elapsed) => {
+    if (audioStatus !== 'playing' && audioStatus !== 'pending') return;
+    audioStatus = 'ended';
+    audioHardEnd = Infinity;
+    window.clearTimeout(audioPendingTimer);
+    audioPendingTimer = 0;
+    goodbyeStart = Math.max(normalGoodbyeStart, elapsed + 120);
+    updateTimeline();
+  };
+  const failAudio = () => {
+    if (audioStatus !== 'pending' && audioStatus !== 'playing') return;
+    audioStatus = 'failed';
+    goodbyeStart = normalGoodbyeStart;
+    updateTimeline();
+    releaseAudio();
+  };
+  const onAudioEnded = () => finishAudio(performance.now() - startedAt);
+  const onAudioError = () => failAudio();
+  const onAudioMetadata = () => {
+    if (audioStatus === 'playing' && Number.isFinite(audio.duration) && audio.duration > 0) {
+      audioHardEnd = audioStartElapsed + audio.duration * 1000 + 1000;
+    }
+  };
+  const seekAudioToStart = () => new Promise((resolve, reject) => {
+    let seekTimer = 0;
+    const finishSeek = (error) => {
+      window.clearTimeout(seekTimer);
+      audio.removeEventListener('seeked', onSeeked);
+      audio.removeEventListener('error', onSeekError);
+      if (error) reject(error);
+      else resolve();
+    };
+    const onSeeked = () => {
+      if (audio.currentTime <= 0.08 && audio.readyState >= 2) finishSeek();
+      else finishSeek(new Error('Santa greeting audio did not seek to the beginning.'));
+    };
+    const onSeekError = () => finishSeek(new Error('Santa greeting audio could not seek.'));
+
+    try {
+      audio.currentTime = 0;
+      if (audio.currentTime <= 0.025 && audio.readyState >= 2) {
+        finishSeek();
+        return;
+      }
+      audio.addEventListener('seeked', onSeeked);
+      audio.addEventListener('error', onSeekError);
+      seekTimer = window.setTimeout(() => {
+        finishSeek(new Error('Santa greeting audio seek timed out.'));
+      }, 1800);
+    } catch (error) {
+      finishSeek(error);
+    }
+  });
+  const startAudio = (elapsed) => {
+    if (audioAttempted || disposed) return;
+    audioAttempted = true;
+    audioStatus = 'pending';
+    goodbyeStart = Infinity;
+    updateTimeline();
+    audioPendingTimer = window.setTimeout(() => {
+      if (audioStatus === 'pending') failAudio();
+    }, 2500);
+    if (!audioPrimingPromise) {
+      failAudio();
+      return;
+    }
+    Promise.resolve(audioPrimingPromise).then(async () => {
+      if (audioStatus !== 'pending' || disposed) return;
+      const isPlaying = () => !audio.paused && !audio.ended && audio.readyState >= 2;
+      if (!isPlaying()) {
+        failAudio();
+        return;
+      }
+      try {
+        await seekAudioToStart();
+      } catch {
+        failAudio();
+        return;
+      }
+      if (audioStatus !== 'pending' || disposed || !isPlaying() || audio.currentTime > 0.08) {
+        failAudio();
+        return;
+      }
+      audio.loop = false;
+      audioStatus = 'playing';
+      audioStartElapsed = performance.now() - startedAt;
+      window.clearTimeout(audioPendingTimer);
+      audioPendingTimer = 0;
+      onAudioMetadata();
+      audio.muted = false;
+    }, () => {
+      if (audioStatus === 'pending') failAudio();
+    });
+  };
+
+  audio.addEventListener('ended', onAudioEnded);
+  audio.addEventListener('error', onAudioError);
+  audio.addEventListener('loadedmetadata', onAudioMetadata);
+  if (!preparedAudio) audio.load();
 
   const place = () => {
     const r = document.querySelector('.map-fab')?.getBoundingClientRect();
     clip.style.setProperty('--b', `${r && r.height ? Math.max(12, innerHeight - r.top + 6) : 16}px`);
   };
-  const ro = new ResizeObserver(([e]) => { const w = e.contentRect.width; if (w) { renderer.setSize(w, w * 7 / 6, false); renderer.render(s.scene, camera); } });
-  ro.observe(canvas);
-  place(); addEventListener('resize', place);
-  root.querySelector('.x').onclick = () => {
-    stop(); ro.disconnect(); removeEventListener('resize', place);
-    renderer.dispose(); renderer.forceContextLoss(); host.remove(); store.set('closed');
+  const resizeObserver = new ResizeObserver(([entry]) => {
+    const width = entry.contentRect.width;
+    if (!width || disposed) return;
+    renderer.setSize(width, width * 7 / 6, false);
+    renderer.render(s.scene, camera);
+  });
+
+  const draw = (now) => {
+    if (disposed) return;
+    const elapsed = now - startedAt;
+    if (audioStatus === 'playing' && elapsed >= audioHardEnd) finishAudio(elapsed);
+    if (elapsed >= finishAt) {
+      clip.style.transform = 'translate3d(138%,0,0)';
+      renderer.render(s.scene, camera);
+      raf = 0;
+      exitTimer = window.setTimeout(() => {
+        cleanup();
+        document.dispatchEvent(new Event('mits:santa-finished'));
+      }, 120);
+      return;
+    }
+
+    const dt = Math.min((now - last) / 1000 || 0.016, 0.05);
+    last = now;
+    let tx = 0;
+    let ty = 0;
+    let walkStep = 0;
+    let leftArm = -0.18;
+    let rightArm = 0.18;
+    let leftElbow = 0.12;
+    let rightElbow = 0.12;
+    let leftKnee = 0;
+    let rightKnee = 0;
+    let bounce = 0;
+    let compression = 0;
+    let headTilt = 0;
+    let headTurn = 0;
+    let bodyLean = 0;
+    let turn = 0;
+    let leftWrist = 0;
+    let rightWrist = 0;
+
+    if (elapsed < walkInStart) {
+      const progress = elapsed / peekDuration;
+      tx = mix(62, 54, smooth(progress));
+      ty = mix(16, 12, smooth(progress));
+      s.santa.position.x = -0.95 + 0.08 * Math.sin(elapsed / 150);
+      s.santa.scale.setScalar(mix(0.9, 0.94, smooth(progress)));
+      headTilt = -0.15 + 0.06 * Math.sin(elapsed / 180);
+      headTurn = 0.16 * Math.sin(elapsed / 230);
+      bounce = -0.06 + 0.025 * Math.sin(elapsed / 120);
+    } else if (elapsed < greetStart) {
+      const progress = (elapsed - walkInStart) / walkInDuration;
+      tx = mix(54, 0, smooth(progress));
+      ty = mix(12, 0, smooth(progress));
+      const step = Math.sin(progress * Math.PI * 4);
+      walkStep = step * 0.48;
+      leftArm = -0.18 - step * 0.18;
+      rightArm = 0.18 + step * 0.18;
+      leftKnee = Math.max(0, step) * 0.5;
+      rightKnee = Math.max(0, -step) * 0.5;
+      bounce = Math.abs(step) * 0.09;
+      compression = -Math.abs(step) * 0.025;
+      s.santa.position.x = mix(-0.95, 0, smooth(progress));
+      s.santa.scale.setScalar(mix(0.94, 1, smooth(progress)));
+      bodyLean = step * 0.025;
+      turn = mix(0, -0.34, smooth(progress));
+    } else if (elapsed < twirlStart) {
+      const progress = (elapsed - greetStart) / greetDuration;
+      const twoHanded = progress < 0.42;
+      leftArm = twoHanded ? -2.15 : -0.2;
+      rightArm = twoHanded ? 2.15 : 2.6 + Math.sin(elapsed / 90) * 0.08;
+      leftElbow = twoHanded ? -0.25 : 0.08;
+      rightElbow = twoHanded ? 0.25 : 0.42;
+      leftWrist = Math.sin(elapsed / 100) * (twoHanded ? 0.28 : 0.32);
+      rightWrist = Math.sin(elapsed / 90) * 0.34;
+      headTilt = 0.08 * Math.sin(progress * Math.PI * 2);
+      headTurn = 0.22 * Math.sin(progress * Math.PI * 2.5);
+      bounce = Math.max(0, Math.sin(progress * Math.PI * 4)) * 0.045;
+      turn = mix(-0.34, 0, smooth(progress / 0.2));
+    } else if (elapsed < revealStart) {
+      const progress = (elapsed - twirlStart) / twirlDuration;
+      const spinProgress = clamp01((progress - 0.2) / 0.8);
+      const dance = smooth(spinProgress);
+      leftArm = -2.35;
+      rightArm = 2.35;
+      leftElbow = -0.16 + Math.sin(progress * Math.PI * 2) * 0.12;
+      rightElbow = 0.16 - Math.sin(progress * Math.PI * 2) * 0.12;
+      turn = Math.PI * 4 * dance;
+      const tinyHop = Math.sin(Math.PI * clamp01(progress / 0.17));
+      const hopProgress = clamp01((progress - 0.58) / 0.22);
+      bounce = tinyHop * 0.15 + Math.sin(Math.PI * hopProgress) * 0.2;
+      compression = -tinyHop * 0.035 - Math.sin(Math.PI * hopProgress) * 0.045;
+      if (progress > 0.17 && progress < 0.23) compression = 0.055 * Math.sin(Math.PI * (progress - 0.17) / 0.06);
+      bodyLean = Math.sin(progress * Math.PI * 2) * 0.045;
+      walkStep = Math.sin(progress * Math.PI * 4) * 0.16;
+      headTilt = Math.sin(progress * Math.PI * 2) * 0.09;
+    } else if (elapsed < walkOffStart) {
+      const proud = elapsed < goodbyeStart;
+      const goodbyeProgress = clamp01((elapsed - goodbyeStart) / goodbyeDuration);
+      const landingTime = (elapsed - revealStart) / 1000;
+      leftArm = proud ? -1.05 : -0.15;
+      rightArm = proud ? 1.05 : 2.65 + Math.sin(elapsed / 100) * 0.08;
+      leftElbow = proud ? -0.2 : 0.08;
+      rightElbow = proud ? 0.2 : 0.42;
+      if (!proud) rightWrist = Math.sin(elapsed / 90) * 0.36;
+      bodyLean = proud ? -0.035 : -0.025 * (1 - goodbyeProgress);
+      headTilt = proud ? 0.025 : 0.06 * Math.sin(goodbyeProgress * Math.PI);
+      bounce = proud ? 0.015 * Math.sin(elapsed / 260) : 0.025;
+      if (landingTime >= 0 && landingTime < 0.42) {
+        bounce += Math.abs(Math.sin(landingTime * 25)) * Math.exp(-landingTime * 8) * 0.075;
+        compression += Math.exp(-landingTime * 8) * 0.055;
+      }
+    } else {
+      const progress = clamp01((elapsed - walkOffStart) / walkOffDuration);
+      const step = Math.sin(progress * Math.PI * 10);
+      tx = 138 * smooth(progress);
+      walkStep = step * 0.5;
+      leftKnee = Math.max(0, step) * 0.56;
+      rightKnee = Math.max(0, -step) * 0.56;
+      bounce = Math.abs(step) * 0.09;
+      compression = -Math.abs(step) * 0.03;
+      leftArm = -0.18 - step * 0.2;
+      rightArm = 0.18 + step * 0.2;
+      leftElbow = 0.14 + Math.max(0, step) * 0.12;
+      rightElbow = 0.14 + Math.max(0, -step) * 0.12;
+      turn = mix(0, Math.PI / 2, smooth(progress));
+      bodyLean = -0.02 + Math.abs(step) * 0.018;
+      s.santa.position.x = 0;
+    }
+
+    clip.style.transform = `translate3d(${tx}%,${ty}%,0)`;
+    s.santa.position.y = bounce;
+    s.santa.rotation.y = turn;
+    s.santa.rotation.z = bodyLean;
+    s.body.position.y = Math.sin(now / 430) * 0.012 + Math.abs(walkStep) * 0.02;
+    s.body.rotation.z = bodyLean * 0.7 + Math.sin(now / 510) * 0.014;
+    const breath = Math.sin(now / 760) * 0.008;
+    s.torso.scale.set(1.02 * (1 - breath * 0.4 - compression * 0.4), 1.08 * (1 + breath + compression), 0.84 * (1 - breath * 0.4));
+    s.head.rotation.z = headTilt;
+    s.head.rotation.y = headTurn - turn * 0.025;
+    s.beard.rotation.x = -walkStep * 0.035 + bounce * 0.08;
+    s.beard.rotation.z = -bodyLean * 0.25 + Math.sin(now / 460) * 0.018;
+    s.smile.scale.y = 1 + (elapsed >= revealStart ? 0.055 : 0.025) + Math.sin(now / 700) * 0.012;
+    s.hat.rotation.z = -0.025 + headTilt * 0.18 + Math.sin(now / 370) * 0.018;
+    const hatFollow = -0.1 + walkStep * 0.13 + bodyLean * 0.45 + Math.sin(now / 290) * 0.025;
+    s.hatTip.rotation.z += (hatFollow - s.hatTip.rotation.z) * Math.min(dt * 5, 1);
+    const poseBlend = 1 - Math.exp(-dt * 9);
+    leftArmState += (leftArm - leftArmState) * poseBlend;
+    rightArmState += (rightArm - rightArmState) * poseBlend;
+    leftElbowState += (leftElbow - leftElbowState) * poseBlend;
+    rightElbowState += (rightElbow - rightElbowState) * poseBlend;
+    leftWristState += (leftWrist - leftWristState) * poseBlend;
+    rightWristState += (rightWrist - rightWristState) * poseBlend;
+    s.al.rotation.z = leftArmState;
+    s.ar.rotation.z = rightArmState;
+    s.el.rotation.z = leftElbowState;
+    s.er.rotation.z = rightElbowState;
+    s.leftHand.rotation.z = leftWristState;
+    s.rightHand.rotation.z = rightWristState;
+    s.ll.rotation.x = walkStep;
+    s.lr.rotation.x = -walkStep;
+    s.kl.rotation.x = leftKnee;
+    s.kr.rotation.x = rightKnee;
+    s.leftFoot.rotation.x = -leftKnee * 0.45;
+    s.rightFoot.rotation.x = -rightKnee * 0.45;
+    s.ll.rotation.z = elapsed >= twirlStart && elapsed < revealStart ? 0.16 : 0;
+    s.lr.rotation.z = 0;
+
+    const blinkTimes = [430, 2220, 3970, 6410, 9340, 11180, 12440, 13950];
+    let blink = 0;
+    for (const at of blinkTimes) {
+      const progress = (elapsed - at) / 150;
+      if (progress >= 0 && progress <= 1) blink = Math.max(blink, Math.sin(Math.PI * progress));
+    }
+    const winkProgress = (elapsed - 10050) / 220;
+    const wink = winkProgress >= 0 && winkProgress <= 1 ? Math.sin(Math.PI * winkProgress) : 0;
+    s.eyes.forEach((eye, index) => {
+      eye.scale.y = 1 - Math.max(blink, index === 1 ? wink : 0) * 0.94;
+    });
+
+    let boardTarget = elapsed >= revealStart && elapsed < goodbyeStart ? 1 : 0;
+    if (elapsed >= goodbyeStart && elapsed < walkOffStart) {
+      boardTarget = 1 - smooth((elapsed - goodbyeStart) / goodbyeDuration);
+    } else if (elapsed >= goodbyeStart) {
+      boardTarget = 0;
+    }
+    boardSpeed += ((boardTarget - boardSize) * 150 - boardSpeed * 13) * dt;
+    boardSize += boardSpeed * dt;
+    s.board.scale.setScalar(Math.max(boardSize, 0.001));
+    s.board.visible = elapsed >= revealStart && boardSize > 0.02;
+    if (!audioAttempted && elapsed >= twirlStart) {
+    startAudio(elapsed);
+    }
+    s.lights.forEach((material, index) => {
+      material.emissiveIntensity = 0.7 + 0.6 * Math.sin(now / 250 + index * 1.7);
+    });
+    renderer.render(s.scene, camera);
+    raf = requestAnimationFrame(draw);
   };
-  const replay = root.querySelector('.re');
-  replay.onclick = play;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { replay.hidden = true; rest(); }
-  else if (store.get() === 'played') rest();
-  else play();
+
+  cleanup = () => {
+    if (disposed) return;
+    disposed = true;
+    cancelAnimationFrame(raf);
+    window.clearTimeout(exitTimer);
+    audioStatus = 'stopped';
+    audio.removeEventListener('ended', onAudioEnded);
+    audio.removeEventListener('error', onAudioError);
+    audio.removeEventListener('loadedmetadata', onAudioMetadata);
+    releaseAudio();
+    resizeObserver.disconnect();
+    removeEventListener('resize', place);
+    disposeScene(s.scene);
+    renderer.dispose();
+    renderer.forceContextLoss();
+    host.remove();
+    if (activeSanta?.cleanup === cleanup) activeSanta = null;
+  };
+
+  resizeObserver.observe(canvas);
+  place();
+  addEventListener('resize', place);
+  clip.style.transform = 'translate3d(62%,16%,0)';
+  document.body.append(host);
+  startedAt = last = performance.now();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    exitTimer = window.setTimeout(() => {
+      cleanup();
+      document.dispatchEvent(new Event('mits:santa-finished'));
+    }, 0);
+  } else {
+    raf = requestAnimationFrame(draw);
+  }
+  activeSanta = { cleanup };
+  return cleanup;
 }
 
-if (document.readyState === 'complete') mount();
-else addEventListener('load', mount, { once: true });
+export async function mountSanta(audio, audioPrimingPromise) {
+  if (activeSanta) return activeSanta.cleanup;
+  if (!mountingSanta) {
+    const generation = ++mountGeneration;
+    const pending = createSanta(generation, audio, audioPrimingPromise);
+    const tracked = pending.finally(() => {
+      if (mountingSanta === tracked) mountingSanta = null;
+    });
+    mountingSanta = tracked;
+  }
+  return mountingSanta;
+}
+
+export function unmountSanta() {
+  mountGeneration++;
+  mountingSanta = null;
+  activeSanta?.cleanup();
+}

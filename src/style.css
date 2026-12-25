@@ -206,6 +206,54 @@ html[data-christmas="true"] .cinema-sky::after {
   flex: none;
 }
 
+.meet-santa-button {
+  position: absolute;
+  z-index: 5;
+  bottom: clamp(0.9rem, 3vh, 1.4rem);
+  left: 50%;
+  display: none;
+  min-height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.65rem 1.15rem;
+  border: 1px solid color-mix(in srgb, var(--christmas-gold, #fbbf24), white 25%);
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #fffaf0, #fff 58%, #fff1f2);
+  box-shadow: 0 8px 24px rgba(28, 10, 12, 0.24), 0 0 18px rgba(251, 191, 36, 0.16);
+  color: #7f1d1d;
+  cursor: pointer;
+  font: inherit;
+  font-size: clamp(0.74rem, 2.4vw, 0.84rem);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+html[data-christmas="true"] #home .meet-santa-button {
+  display: inline-flex;
+}
+
+.meet-santa-button:hover:not(:disabled) {
+  box-shadow: 0 0 14px rgba(185, 28, 28, 0.2), 0 0 14px rgba(251, 191, 36, 0.18);
+  transform: translate(-50%, -1px);
+}
+
+.meet-santa-button:focus-visible {
+  outline: 2px solid #fbbf24;
+  outline-offset: 3px;
+}
+
+.meet-santa-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.meet-santa-button:disabled:hover {
+  transform: translateX(-50%);
+}
+
 .christmas-toggle-label {
   position: absolute;
   z-index: 100;
@@ -3572,6 +3620,11 @@ html[data-theme="dark"] nav.scrolled .nav-shell {
     height: 2rem;
     min-height: 2rem;
   }
+  .meet-santa-button {
+    bottom: 0.85rem;
+    min-height: 2.25rem;
+    padding: 0.55rem 0.9rem;
+  }
   .nav-cta { width: 2.25rem; height: 2.25rem; justify-content: center; padding: 0; }
   .cta-label { display: none; }
 }
@@ -3668,46 +3721,6 @@ html[data-theme="dark"] nav.scrolled .nav-shell {
   html.christmas-theme-transition .christmas-toggle {
     transition: none;
   }
-}
-
-/* Santa caps and sleigh */
-.santa-cap-host { position: relative; display: inline-block; flex: 0 0 auto; }
-.santa-cap, .santa-sleigh { display: none; pointer-events: none; }
-
-html[data-christmas="true"] .santa-cap {
-  display: block;
-  position: absolute;
-  z-index: 3;
-  width: 1.9rem;
-  top: -0.9rem;
-  right: -0.8rem;
-  transform: rotate(14deg);
-}
-
-html[data-christmas="true"] :is(#home h1, .space-heading h1) .santa-cap { width: 0.8em; top: -0.3em; right: -0.25em; }
-html[data-christmas="true"] .nav-profile .santa-cap { width: 1.3rem; top: -0.5rem; right: -0.4rem; }
-html[data-christmas="true"] .location-card-visual + .santa-cap { top: 0.6rem; }
-
-html[data-christmas="true"] .santa-sleigh {
-  display: block;
-  position: absolute;
-  z-index: 3;
-  top: 0.5rem;
-  left: 0;
-  width: clamp(130px, 17vw, 200px);
-  animation: santa-fly 16s linear infinite;
-}
-
-@keyframes santa-fly {
-  0% { transform: translate(-110%, 0) rotate(-2deg); }
-  25% { transform: translate(25vw, -12px) rotate(1deg); }
-  50% { transform: translate(50vw, 6px) rotate(-2deg); }
-  75% { transform: translate(75vw, -10px) rotate(1deg); }
-  100% { transform: translate(105vw, 0) rotate(-2deg); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html[data-christmas="true"] .santa-sleigh { animation: none; left: auto; right: 4%; }
 }
 
 /* Christmas colours for light and dark mode */
