@@ -3733,23 +3733,71 @@ html[data-theme="dark"] nav.scrolled .nav-shell {
 .d4 { transition-delay: 0.88s; }
 
 @media (max-width: 640px) {
-  .route-links {
-    gap: 0;
+  .nav-shell:has(.route-links) {
+    flex-wrap: nowrap;
+    column-gap: 0.35rem;
+    overflow-x: auto;
+    overflow-y: hidden;
   }
 
-  .route-links::before,
-  .route-stop {
-    display: none;
+  .nav-shell:has(.route-links):has(#color-theme-menu:not([hidden])) {
+    overflow: visible;
+  }
+
+  .route-links {
+    gap: 0;
+    flex: 0 0 auto;
+    min-width: max-content;
+    justify-content: space-between;
+  }
+
+  .route-links::before {
+    display: block;
+    right: 0.9rem;
+    left: 0.9rem;
   }
 
   .route-link {
     min-width: 0;
-    padding: 0.45rem 0.35rem;
-    font-size: 0.65rem;
+    flex: 0 0 auto;
+    padding: 0.2rem 0.25rem;
+    font-size: 0.7rem;
+  }
+
+  .route-link > span:last-child {
+    white-space: nowrap;
+  }
+
+  .nav-shell:has(.route-links) > .nav-actions {
+    flex: 0 0 auto;
+    gap: 0.25rem;
+    margin-left: auto;
   }
 }
 
 @media (max-width: 480px) {
+  .nav-shell:has(.route-links) .route-link {
+    max-width: none;
+    padding-right: 0.15rem;
+    padding-left: 0.15rem;
+  }
+
+  .nav-shell:has(.route-links) .route-link > span:last-child {
+    white-space: nowrap;
+  }
+
+  .nav-shell:has(.route-links) .theme-toggle {
+    min-width: 36px;
+    width: 36px;
+    height: 36px;
+  }
+
+  .nav-shell:has(.route-links) .christmas-toggle {
+    width: 2.25rem;
+    height: 2.25rem;
+    min-height: 2.25rem;
+  }
+
   .nav-shell {
     min-height: 52px;
     gap: 0.25rem;
