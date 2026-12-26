@@ -257,6 +257,10 @@ function showChristmasGreeting() {
   }, enterDuration + 1000);
 }
 
+if (christmasModeEnabled && homeHero) {
+  showChristmasGreeting();
+}
+
 const christmasToggle = document.createElement('button');
 christmasToggle.type = 'button';
 christmasToggle.className = 'christmas-toggle';
@@ -314,8 +318,7 @@ if (homeHero) {
     if (meetSantaButton.disabled || christmasRoot.dataset.christmas !== 'true') return;
     meetSantaButton.disabled = true;
 
-    // Prime this media element during the user gesture so playback at the
-    // twirl can pass browser autoplay checks. It remains silent until then.
+    // Start greeting playback during the user gesture so Chrome can authorize it.
     const audio = new Audio('/audio/santa-greeting.mp3');
     audio.preload = 'auto';
     audio.muted = true;
@@ -326,20 +329,24 @@ if (homeHero) {
     } catch (error) {
       primingPromise = Promise.reject(error);
     }
-    // Keep the click-time rejection handled even if the Santa module is still loading.
-    primingPromise.catch(() => {});
+    primingPromise.catch((error) => {
+      console.error('Could not play the Santa greeting audio.', error);
+    });
 
     const jingleAudio = new Audio('/audio/jingle-bells.mp3');
     jingleAudio.preload = 'auto';
     jingleAudio.loop = false;
-    jingleAudio.muted = true;
+    // Playback starts from the click. It is unmuted but silent until Santa enters.
+    jingleAudio.volume = 0;
     let jinglePrimingPromise;
     try {
       jinglePrimingPromise = jingleAudio.play();
     } catch (error) {
       jinglePrimingPromise = Promise.reject(error);
     }
-    jinglePrimingPromise.catch(() => {});
+    jinglePrimingPromise.catch((error) => {
+      console.error('Could not play the Santa jingle.', error);
+    });
 
     const santaModule = await christmasSantaModule;
     if (!santaModule || christmasRoot.dataset.christmas !== 'true') {

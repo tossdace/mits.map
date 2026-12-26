@@ -166,42 +166,6 @@ function releaseJingleAudio(audio) {
   audio.load();
 }
 
-function seekJingleToStart(audio) {
-  return new Promise((resolve, reject) => {
-    let seekTimer = 0;
-    const finish = (error) => {
-      window.clearTimeout(seekTimer);
-      audio.removeEventListener('seeked', onSeeked);
-      audio.removeEventListener('error', onSeekError);
-      if (error) reject(error);
-      else resolve();
-    };
-    const onSeeked = () => {
-      if (audio.currentTime <= 0.08 && audio.readyState >= 2) finish();
-      else finish(new Error('Jingle music did not seek to the beginning.'));
-    };
-    const onSeekError = () => finish(new Error('Jingle music could not seek.'));
-
-    try {
-      if (audio.readyState < 2) {
-        finish(new Error('Jingle music is not ready to play.'));
-        return;
-      }
-      if (audio.currentTime <= 0.025) {
-        audio.currentTime = 0;
-        finish();
-        return;
-      }
-      audio.addEventListener('seeked', onSeeked);
-      audio.addEventListener('error', onSeekError);
-      seekTimer = window.setTimeout(() => finish(new Error('Jingle music seek timed out.')), 1800);
-      audio.currentTime = 0;
-    } catch (error) {
-      finish(error);
-    }
-  });
-}
-
 function startJingleMusic(audio, primingPromise) {
   if (!audio || !primingPromise) {
     releaseJingleAudio(audio);
@@ -209,6 +173,7 @@ function startJingleMusic(audio, primingPromise) {
   }
   activeJingleStop?.();
   let stopped = false;
+  let playbackReady = false;
   const stop = () => {
     if (stopped) return;
     stopped = true;
@@ -223,27 +188,21 @@ function startJingleMusic(audio, primingPromise) {
   audio.addEventListener('ended', onEnded);
   audio.addEventListener('error', onError);
 
-  Promise.resolve(primingPromise).then(async () => {
+  Promise.resolve(primingPromise).then(() => {
     if (stopped) return;
-    if (audio.paused || audio.ended || audio.readyState < 2) {
-      stop();
-      return;
-    }
-    try {
-      await seekJingleToStart(audio);
-    } catch {
-      stop();
-      return;
-    }
-    if (stopped) return;
-    if (audio.paused || audio.ended || audio.readyState < 2 || audio.currentTime > 0.08) {
+    if (audio.paused || audio.ended) {
       stop();
       return;
     }
     audio.loop = false;
-    audio.muted = false;
+    playbackReady = true;
   }, stop);
-  return stop;
+  return {
+    stop,
+    raiseVolume(progress) {
+      if (!stopped && playbackReady) audio.volume = Math.max(0, Math.min(1, progress));
+    },
+  };
 }
 
 export function stopSantaJingle() {
@@ -478,11 +437,14 @@ async function createSanta(generation, preparedAudio, audioPrimingPromise, prepa
   const draw = (now) => {
     if (disposed) return;
     const elapsed = now - startedAt;
+    if (elapsed >= walkInStart) {
+      stopJinglePlayback.raiseVolume((elapsed - walkInStart) / 700);
+    }
     if (audioStatus === 'playing' && elapsed >= audioHardEnd) finishAudio(elapsed);
     if (elapsed >= finishAt) {
       clip.style.transform = 'translate3d(138%,0,0)';
       renderer.render(s.scene, camera);
-      stopJinglePlayback();
+      stopJinglePlayback.stop();
       raf = 0;
       exitTimer = window.setTimeout(() => {
         cleanup();
@@ -675,7 +637,7 @@ async function createSanta(generation, preparedAudio, audioPrimingPromise, prepa
     disposed = true;
     cancelAnimationFrame(raf);
     window.clearTimeout(exitTimer);
-    stopJinglePlayback();
+    stopJinglePlayback.stop();
     audioStatus = 'stopped';
     audio.removeEventListener('ended', onAudioEnded);
     audio.removeEventListener('error', onAudioError);
@@ -698,7 +660,7 @@ async function createSanta(generation, preparedAudio, audioPrimingPromise, prepa
   startedAt = last = performance.now();
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const stopJinglePlayback = reducedMotion
-    ? () => releaseJingleAudio(preparedJingleAudio)
+    ? { stop: () => releaseJingleAudio(preparedJingleAudio), raiseVolume: () => {} }
     : startJingleMusic(preparedJingleAudio, jinglePrimingPromise);
   if (pendingJingleAudio === preparedJingleAudio) pendingJingleAudio = null;
   if (reducedMotion) {
