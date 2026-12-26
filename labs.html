@@ -76,7 +76,7 @@
     </section>
 
     <section class="space-results" aria-label="Lab results">
-      <article class="space-card" data-place data-search="JML AI&amp;DS AI DS Ramanujan Block fourth floor 4th floor">
+      <article id="jml-lab" class="space-card" data-place data-place-id="jml-lab" data-place-name="JML Lab" data-search="JML AI&amp;DS AI DS Ramanujan Block fourth floor 4th floor">
         <div class="space-card-heading">
           <span class="space-card-index">LAB <span aria-hidden="true">/</span> 01</span>
           <span class="space-department-tag">AI &amp; Data Science</span>
@@ -118,6 +118,15 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6" />
           </svg>
         </a>
+        <div class="space-share-row">
+          <button class="space-share-button" type="button" data-share-place aria-label="Share JML Lab">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path stroke-linecap="round" d="m8.2 10.8 7.6-4.6m-7.6 6.9 7.6 4.1"/>
+            </svg>
+            <span>Share</span>
+          </button>
+          <p class="space-share-status" data-share-status role="status" aria-live="polite"></p>
+        </div>
       </article>
 
       <p id="space-empty" class="space-empty" hidden>No labs match that search. Try the lab name or department.</p>
